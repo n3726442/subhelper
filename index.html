@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>代課老師行事曆與交接管理系統</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -58,6 +58,78 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==================== 雙模式：速看模式 (body[data-ws-mode="quick"]) ==================== */
+    .quick-view-only { display: none; }
+    body[data-ws-mode="quick"] .edit-only-ui { display: none !important; }
+    body[data-ws-mode="quick"] .quick-view-only { display: block; }
+    body[data-ws-mode="quick"] #sticky-schedule-helper { display: none !important; }
+    body[data-ws-mode="quick"] #preview-pane { display: none !important; }
+    body[data-ws-mode="quick"] #editor-pane { grid-column: span 12 / span 12 !important; }
+
+    /* ==================== 雙模式：手機/平板底部導覽列 (< 1024px) ==================== */
+    @media (max-width: 1023px) {
+      body {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+      }
+      .app-main-nav {
+        position: fixed !important;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        border-top: 1px solid #CBD5E1 !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        backdrop-filter: blur(8px);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+        justify-content: space-around !important;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      }
+      .app-main-nav button {
+        flex: 1 1 0%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 4px !important;
+        font-size: 11px !important;
+        line-height: 1.2;
+      }
+      .app-main-nav button .nav-icon {
+        font-size: 18px;
+        line-height: 1;
+      }
+      /* 手機/平板座位表改用大格子＋點擊開 Bottom Sheet */
+      .seat-desktop-controls { display: none !important; }
+      .seat-cell-card {
+        min-height: 68px;
+        padding: 10px 6px !important;
+        cursor: pointer;
+        justify-content: center;
+        align-items: center;
+      }
+      .seat-grid-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+      }
+      .seat-grid-inner {
+        min-width: 480px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .app-main-nav button .nav-icon {
+        margin-right: 4px;
+      }
+      .seat-mobile-summary { display: none !important; }
+    }
+
     @media print {
       @page { size: A4 portrait; margin: 10mm 12mm; }
       body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
@@ -65,6 +137,7 @@
       #view-workspace { display: block !important; padding: 0 !important; }
       #workspace-grid { display: block !important; }
       #preview-pane {
+        display: block !important;
         position: static !important;
         max-height: none !important;
         overflow: visible !important;
@@ -77,49 +150,67 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-ws-mode="edit">
 
-  <!-- ==================== 頂部導覽列 ==================== -->
+  <!-- ==================== 頂部導覽列（單一 nav：桌機在上方、手機自動固定在底部） ==================== -->
   <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-900 text-white font-black text-base shadow-sm">代</span>
-        <div>
-          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight">代課老師行事曆與交接管理系統</h1>
-          <p id="hub-save-status" class="text-[11px] text-slate-500">本機自動儲存就緒</p>
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-900 text-white font-black text-sm sm:text-base shadow-sm shrink-0">代</span>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight truncate">代課老師行事曆與交接管理系統</h1>
+          <p id="hub-save-status" class="hidden sm:block text-[11px] text-slate-500">本機自動儲存就緒</p>
         </div>
       </div>
 
-      <!-- 主視圖分頁膠囊 -->
-      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar max-w-full">
+      <!-- 主視圖分頁膠囊（單一 DOM，小螢幕透過 CSS 固定在底部） -->
+      <nav class="app-main-nav flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar max-w-full">
         <button type="button" id="tab-btn-calendar" onclick="switchMainTab('calendar')"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-900 text-white shadow-sm shrink-0">
-          📅 代課行事曆
+          <span class="nav-icon">📅</span><span>代課行事曆</span>
         </button>
         <button type="button" id="tab-btn-workspace" onclick="switchMainTab('workspace')"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 shrink-0">
-          📝 當日代課單
+          <span class="nav-icon">📝</span><span>當日代課單</span>
         </button>
         <button type="button" id="tab-btn-stats" onclick="switchMainTab('stats')"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 shrink-0">
-          📊 年度統計
+          <span class="nav-icon">📊</span><span>年度統計</span>
         </button>
         <button type="button" id="tab-btn-contacts" onclick="switchMainTab('contacts')"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 shrink-0">
-          🏫 學校與聯絡人
+          <span class="nav-icon">🏫</span><span>學校與聯絡人</span>
         </button>
       </nav>
 
-      <!-- 全域備份／還原（支援完整圖片跨裝置同步） -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" onclick="exportFullHubBackup()"
-          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300">
-          💾 整年備份
+      <!-- 頂部右側：方案 C（僅在代課單分頁顯示 ✏️/👀 切換，搭配 ⋮ 收合備份／還原） -->
+      <div class="flex items-center gap-1 shrink-0 relative">
+        <div id="header-ws-mode-wrap" class="hidden inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200 shrink-0">
+          <button type="button" id="btn-ws-mode-edit" onclick="setWorkspaceMode('edit')" aria-label="編輯模式" title="編輯模式"
+            class="h-8 px-2 sm:px-2.5 rounded-lg text-xs font-extrabold bg-blue-900 text-white shadow-sm whitespace-nowrap flex items-center gap-1">
+            <span>✏️</span><span class="hidden sm:inline">編輯</span>
+          </button>
+          <button type="button" id="btn-ws-mode-quick" onclick="setWorkspaceMode('quick')" aria-label="速看模式" title="速看模式"
+            class="h-8 px-2 sm:px-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1">
+            <span>👀</span><span class="hidden sm:inline">速看</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-header-more-menu" onclick="toggleHeaderMoreMenu(event)" aria-label="備份與還原選單" title="備份／還原"
+          class="h-8 w-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-black text-base flex items-center justify-center shrink-0">
+          ⋮
         </button>
-        <label class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer">
-          📂 還原備份
-          <input type="file" accept=".json" class="hidden" onchange="importFullHubBackup(event)" />
-        </label>
+
+        <div id="header-more-menu" class="hidden absolute right-0 top-10 w-36 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-50">
+          <button type="button" onclick="closeHeaderMoreMenu(); exportFullHubBackup();"
+            class="w-full text-left px-3 py-2 text-xs font-extrabold text-blue-900 hover:bg-blue-50 flex items-center gap-2 whitespace-nowrap">
+            <span>💾</span><span>備份 (.json)</span>
+          </button>
+          <label class="w-full text-left px-3 py-2 text-xs font-extrabold text-slate-800 hover:bg-slate-100 flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span>📂</span><span>還原備份</span>
+            <input type="file" accept=".json" class="hidden" onchange="closeHeaderMoreMenu(); importFullHubBackup(event);" />
+          </label>
+        </div>
       </div>
     </div>
   </header>
@@ -173,50 +264,30 @@
             class="text-xs sm:text-sm font-extrabold text-blue-950 bg-transparent focus:outline-none" />
           <span id="ws-weekday-badge" class="text-xs font-bold text-blue-700"></span>
         </div>
-        <button type="button" onclick="copyFromLatestRecord()"
-          class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white shadow-sm">
-          📋 複製最近一次代課設定
-        </button>
+
+
       </div>
 
-      <!-- 顯示開關與匯出按鈕 -->
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 cursor-pointer">
-          <input type="checkbox" id="ws-opt-hide-teacher" onchange="updateWsOption('hideTeacherName', this.checked)" class="rounded text-blue-800" />
-          <span>隱藏任課老師</span>
-        </label>
-        <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 cursor-pointer">
-          <input type="checkbox" id="ws-opt-hide-empty" onchange="updateWsOption('hideEmptyPeriods', this.checked)" class="rounded text-blue-800" />
-          <span>隱藏空堂</span>
-        </label>
-        <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 cursor-pointer">
-          <input type="checkbox" id="ws-opt-hide-sched-img" onchange="updateWsOption('hideScheduleImage', this.checked)" class="rounded text-blue-800" />
-          <span>隱藏課表圖</span>
-        </label>
-        <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 cursor-pointer">
-          <input type="checkbox" id="ws-opt-hide-campus-map" onchange="updateWsOption('hideCampusMap', this.checked)" class="rounded text-blue-800" />
-          <span>隱藏平面圖</span>
-        </label>
-
-        <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200">
-          <button type="button" onclick="exportWorkspaceWord()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white">Word (.doc)</button>
-          <button type="button" onclick="triggerWorkspacePrint()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white">列印 / PDF</button>
-          <button type="button" onclick="exportWorkspacePNG()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">PNG 圖檔</button>
-        </div>
+      <!-- 單一「匯出」按鈕（點開再選格式與顯示設定，減少手機版擁擠） -->
+      <div class="edit-only-ui flex items-center gap-2">
+        <button type="button" onclick="openExportModal()"
+          class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-900 hover:bg-blue-950 text-white shadow-sm">
+          📤 匯出
+        </button>
       </div>
     </div>
 
     <!-- 同日多場次切換列 -->
     <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5" id="ws-session-tabs"></div>
-      <div class="flex items-center gap-1.5">
+      <div class="edit-only-ui flex items-center gap-1.5">
         <button type="button" onclick="addSameDaySession()"
           class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300">
-          ＋ 新增同日另一場代課（不同學校／班級）
+          ＋ 新增場次
         </button>
         <button type="button" onclick="deleteCurrentSession()"
           class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200">
-          🗑️ 刪除此場次
+          🗑️ 刪除
         </button>
       </div>
     </div>
@@ -225,21 +296,27 @@
     <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <section id="editor-pane" class="no-print lg:col-span-7 space-y-4 pb-10">
 
-        <!-- 卡片 1：當日代課基本資料與計薪歸屬 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <!-- 卡片 1：當日代課基本資料與計薪歸屬（速看模式時精簡） -->
+        <div class="edit-only-ui bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
               <span class="w-2 h-5 rounded-full bg-blue-800 inline-block"></span>
               <span>當日代課基本資訊與計薪歸屬</span>
             </h2>
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button type="button" id="ws-role-homeroom" onclick="setWsSubType('homeroom')"
-                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-900 text-white shadow-sm">
-                導師代課（計天）
-              </button>
-              <button type="button" id="ws-role-subject" onclick="setWsSubType('subject')"
-                class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-                科任鐘點（計節）
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button type="button" id="ws-role-homeroom" onclick="setWsSubType('homeroom')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-900 text-white shadow-sm">
+                  導師代課（計天）
+                </button>
+                <button type="button" id="ws-role-subject" onclick="setWsSubType('subject')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
+                  科任鐘點（計節）
+                </button>
+              </div>
+              <button type="button" onclick="toggleWsMoreSettings()" id="btn-ws-more-settings"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+                ⋯ 更多設定
               </button>
             </div>
           </div>
@@ -267,7 +344,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div id="ws-days-box">
               <label class="block text-xs font-bold text-slate-600 mb-1">導師代課天數（天）</label>
               <div class="flex items-center gap-2">
@@ -288,6 +365,10 @@
                 oninput="updateCurrentRecordField('periodsCount', parseFloat(this.value) || 0)"
                 class="w-full text-sm font-bold border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-700" />
             </div>
+          </div>
+
+          <!-- 收合區：經費來源與請假假別（預設隱藏） -->
+          <div id="ws-more-settings-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">經費來源（公費／自費）</label>
               <select id="ws-funding-type" onchange="updateCurrentRecordField('fundingType', this.value)"
@@ -314,23 +395,67 @@
               <span class="w-2 h-5 rounded-full bg-blue-800 inline-block"></span>
               <span>當日課表與應做事項</span>
             </h2>
-            <span class="text-xs text-slate-500">捲動輸入各節時，課表圖片、反白換色、調整字級與片語小幫手會凍結在上方</span>
+            <span class="edit-only-ui text-xs text-slate-500">捲動輸入各節時，課表圖片、反白換色、調整字級與片語小幫手會凍結在上方</span>
+            <button type="button" onclick="toggleAllQuickCards()" class="quick-view-only px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200">
+              全部展開／收合
+            </button>
           </div>
 
-          <div id="sticky-schedule-helper" class="sticky top-[58px] z-30 space-y-2 bg-white/95 backdrop-blur-xs pt-1 pb-2.5 border-b border-slate-200 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.18)]">
-            <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5 space-y-2">
+          <div id="sticky-schedule-helper" class="sticky top-[58px] z-30 space-y-1.5 bg-white/95 backdrop-blur-xs pt-1 pb-2 border-b border-slate-200 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.16)]">
+            <!-- 單行精簡工具列：色票圓點 ＋ B 粗體 ＋ 字級 ＋ 課表圖 ＋ 片語抽屜開關 -->
+            <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" title="黑色" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#000000')"
+                  class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 flex items-center justify-center">
+                  <span class="w-3.5 h-3.5 rounded-full bg-black inline-block"></span>
+                </button>
+                <button type="button" title="紅色重點" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#DC2626')"
+                  class="w-7 h-7 rounded-lg bg-white hover:bg-red-50 border border-red-300 flex items-center justify-center">
+                  <span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span>
+                </button>
+                <button type="button" title="藍色標記" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#1D4ED8')"
+                  class="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-blue-300 flex items-center justify-center">
+                  <span class="w-3.5 h-3.5 rounded-full bg-blue-700 inline-block"></span>
+                </button>
+                <button type="button" title="粗體" onmousedown="event.preventDefault(); applyRichFormat('bold')"
+                  class="w-7 h-7 rounded-lg text-xs font-black bg-white hover:bg-slate-100 text-slate-900 border border-slate-300">
+                  B
+                </button>
+                <select title="字體大小" onchange="if(this.value){ applyRichFontSize(this.value); this.value=''; }"
+                  class="h-7 text-xs font-bold bg-white border border-slate-300 rounded-lg px-1.5 text-slate-800">
+                  <option value="">A↕</option>
+                  <option value="12px">小</option>
+                  <option value="14px">標準</option>
+                  <option value="17px">大</option>
+                  <option value="20px">特大</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="btn-toggle-sched-drawer" onclick="toggleScheduleDrawer()"
+                  class="h-7 px-2.5 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300">
+                  📷 課表
+                </button>
+                <button type="button" id="btn-toggle-phrases-drawer" onclick="togglePhrasesDrawer()"
+                  class="h-7 px-2.5 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300">
+                  ⚡ 片語
+                </button>
+              </div>
+            </div>
+
+            <!-- 收合區 A：課表照片對照（預設收合） -->
+            <div id="schedule-drawer-panel" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 p-2 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <span class="text-xs font-bold text-blue-900">📷 課表照片對照：</span>
+                <label class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white cursor-pointer">
+                  選擇課表圖片
+                  <input type="file" accept="image/*" class="hidden" onchange="handleScheduleImageUpload(event)" />
+                </label>
                 <div class="flex flex-wrap items-center gap-1">
-                  <label class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-800 hover:bg-blue-900 text-white cursor-pointer">
-                    選擇課表圖片
-                    <input type="file" accept="image/*" class="hidden" onchange="handleScheduleImageUpload(event)" />
-                  </label>
                   <button type="button" id="btn-toggle-sched-collapse" onclick="toggleScheduleImageCollapse()" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-blue-300 text-blue-900 hover:bg-blue-50">收合課表</button>
-                  <button type="button" id="btn-zoom-out-sched" onclick="changeScheduleImageZoom(-25)" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">🔍－</button>
-                  <button type="button" id="btn-zoom-reset-sched" onclick="resetScheduleImageZoom()" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">100% 寬</button>
-                  <button type="button" id="btn-zoom-in-sched" onclick="changeScheduleImageZoom(25)" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">🔍＋</button>
-                  <button type="button" id="btn-rot-sched" onclick="rotateScheduleImage()" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">旋轉90°</button>
+                  <button type="button" id="btn-zoom-out-sched" onclick="changeScheduleImageZoom(-25)" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">－</button>
+                  <button type="button" id="btn-zoom-reset-sched" onclick="resetScheduleImageZoom()" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">100%</button>
+                  <button type="button" id="btn-zoom-in-sched" onclick="changeScheduleImageZoom(25)" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">＋</button>
+                  <button type="button" id="btn-rot-sched" onclick="rotateScheduleImage()" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100">旋轉</button>
                   <button type="button" id="btn-del-sched" onclick="removeScheduleImage()" class="hidden px-2 py-1 rounded-lg text-xs font-bold bg-red-50 border border-red-200 text-red-600 hover:bg-red-100">移除</button>
                 </div>
               </div>
@@ -339,68 +464,40 @@
               </div>
             </div>
 
-            <div class="rounded-xl bg-amber-50/95 border border-amber-200 p-2.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-amber-200/80">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs font-extrabold text-slate-800">🎨 反白文字顏色：</span>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#000000')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-black border border-slate-300 flex items-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-black inline-block"></span> 黑色
+            <!-- 收合區 B：快速輸入小幫手（預設收合，且預設隱藏 × 刪除鈕防止誤觸） -->
+            <div id="phrases-drawer-panel" class="hidden rounded-xl bg-amber-50/95 border border-amber-200 p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-xs font-extrabold text-amber-900">⚡ 片語（<span id="phrase-count-label">7/15</span>）</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btn-toggle-phrase-manage" onclick="togglePhraseManageMode()"
+                    class="px-2 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-amber-300">
+                    管理
                   </button>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#DC2626')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-red-50 text-red-600 border border-red-300 flex items-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span> 紅色重點
+                  <input type="text" id="new-phrase-input" maxlength="25" placeholder="自訂片語..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomQuickPhrase();}"
+                    class="text-xs border border-amber-300 rounded-lg px-2 py-1 bg-white w-28 sm:w-36 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <button type="button" onclick="addCustomQuickPhrase()"
+                    class="px-2 py-1 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">
+                    ＋新增
                   </button>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#1D4ED8')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-blue-700 border border-blue-300 flex items-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-blue-700 inline-block"></span> 藍色標記
-                  </button>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFormat('bold')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300">
-                    B 粗體
-                  </button>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-1">
-                  <span class="text-xs font-extrabold text-slate-800">🔠 字體大小：</span>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFontSize('12px')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">小</button>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFontSize('14px')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">標準</button>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFontSize('17px')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">大</button>
-                  <button type="button" onmousedown="event.preventDefault(); applyRichFontSize('20px')"
-                    class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">特大</button>
                 </div>
               </div>
-
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="text-xs font-extrabold text-amber-900">⚡ 快速輸入小幫手（<span id="phrase-count-label">7/15</span>）：</span>
-                  <div class="flex items-center gap-1">
-                    <input type="text" id="new-phrase-input" maxlength="25" placeholder="輸入自訂片語..."
-                      onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomQuickPhrase();}"
-                      class="text-xs border border-amber-300 rounded-lg px-2 py-1 bg-white w-32 sm:w-40 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-                    <button type="button" onclick="addCustomQuickPhrase()"
-                      class="px-2 py-1 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">
-                      ＋新增
-                    </button>
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto" id="quick-phrases-container"></div>
-              </div>
+              <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto" id="quick-phrases-container"></div>
             </div>
           </div>
 
-          <div id="periods-list" class="space-y-3"></div>
+          <!-- 編輯模式：原本課表節次編輯器 -->
+          <div id="periods-list" class="edit-only-ui space-y-3"></div>
+          <!-- 速看模式：大字卡片展開檢視（由同一份 rec.periods 資料渲染） -->
+          <div id="periods-quick-list" class="quick-view-only space-y-2.5"></div>
 
-          <div class="pt-1">
+          <div class="edit-only-ui pt-1">
             <button type="button" onclick="addPeriodRow()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200">
               ＋ 新增一節課／時段
             </button>
           </div>
 
-          <div class="pt-3 border-t border-slate-200 space-y-1.5">
+          <div class="edit-only-ui pt-3 border-t border-slate-200 space-y-1.5">
             <label class="block text-xs sm:text-sm font-extrabold text-slate-800">📌 課表附註 / 導師額外叮嚀（可直接貼上整段叮嚀文字）</label>
             <div id="ws-schedule-notes" contenteditable="true"
               data-placeholder="貼上導師額外叮嚀、午餐打菜規則、放學路隊提醒或特殊注意事項（反白文字可套用顏色與字體大小）"
@@ -408,10 +505,11 @@
               oninput="updateCurrentRecordField('scheduleNotesHtml', this.innerHTML)"
               class="rich-editor w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-blue-700"></div>
           </div>
+          <div id="quick-schedule-notes-box" class="quick-view-only"></div>
         </div>
 
         <!-- 卡片 3：學校平面圖上傳區塊 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="edit-only-ui bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
@@ -437,7 +535,7 @@
         </div>
 
         <!-- 卡片 4：當日學校活動區塊 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="edit-only-ui bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
@@ -459,7 +557,7 @@
               <span class="w-2 h-5 rounded-full bg-emerald-600 inline-block"></span>
               <span>班級名單與座位表（選填，支援 0～多組）</span>
             </h2>
-            <div class="flex gap-1.5">
+            <div class="edit-only-ui flex gap-1.5">
               <button type="button" onclick="addSeatingGroup('grid')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">
                 ＋ 格子座位表生成
               </button>
@@ -469,8 +567,8 @@
             </div>
           </div>
 
-          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs text-slate-700 space-y-1">
-            <div class="font-extrabold text-emerald-950">🏷️ 座位標記說明（點擊格子右上角「標記」可循環切換，或展開點色票直接帶入並自訂）：</div>
+          <div class="edit-only-ui rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs text-slate-700 space-y-1">
+            <div class="font-extrabold text-emerald-950">🏷️ 座位標記說明（桌機直接點「標記」切換；手機／平板輕點格子開大按鈕編輯）：</div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300 font-bold">紅底：特生留意</span>
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-bold">黃底：行動不便</span>
@@ -501,7 +599,6 @@
 
   <!-- ==================== 視圖 3：年度統計報表（極簡儀表板版） ==================== -->
   <main id="view-stats" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-5 space-y-4">
-    <!-- 第一區：極簡頂部列 ＋ 單行標準提示條 -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
@@ -528,10 +625,8 @@
       </div>
     </div>
 
-    <!-- 第二區：4 張核心數據卡 -->
     <div id="stats-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-    <!-- 第三區：二選一視圖分頁 -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
@@ -603,6 +698,96 @@
       </div>
     </div>
   </main>
+
+  <!-- ==================== 匯出格式與顯示設定彈窗 ==================== -->
+  <div id="ws-export-modal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4" onclick="if(event.target===this) closeExportModal()">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-base font-black text-slate-900">📤 匯出當日代課單</h3>
+        <button type="button" onclick="closeExportModal()" class="px-3 py-1 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">關閉</button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-600">匯出顯示選項（會同步套用於右側預覽）</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="ws-opt-hide-teacher" onchange="updateWsOption('hideTeacherName', this.checked)" class="rounded text-blue-800" />
+            <span>隱藏任課老師</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="ws-opt-hide-empty" onchange="updateWsOption('hideEmptyPeriods', this.checked)" class="rounded text-blue-800" />
+            <span>隱藏空堂</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="ws-opt-hide-sched-img" onchange="updateWsOption('hideScheduleImage', this.checked)" class="rounded text-blue-800" />
+            <span>隱藏課表圖</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="ws-opt-hide-campus-map" onchange="updateWsOption('hideCampusMap', this.checked)" class="rounded text-blue-800" />
+            <span>隱藏平面圖</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-600">選擇輸出檔案類型</div>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" onclick="closeExportModal(); exportWorkspaceWord();"
+            class="w-full py-3 rounded-xl text-sm font-extrabold bg-blue-800 hover:bg-blue-900 text-white shadow-sm">
+            📄 Word 檔 (.doc)
+          </button>
+          <button type="button" onclick="closeExportModal(); triggerWorkspacePrint();"
+            class="w-full py-3 rounded-xl text-sm font-extrabold bg-slate-800 hover:bg-slate-900 text-white shadow-sm">
+            🖨️ 列印 / 另存 PDF
+          </button>
+          <button type="button" onclick="closeExportModal(); exportWorkspacePNG();"
+            class="w-full py-3 rounded-xl text-sm font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm">
+            🖼️ PNG 圖檔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 手機/平板座位表 Bottom Sheet 編輯彈窗 ==================== -->
+  <div id="seat-edit-modal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-end justify-center z-50" onclick="if(event.target===this) closeSeatEditModal()">
+    <div class="bg-white rounded-t-3xl w-full max-w-lg p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="seat-modal-title" class="text-base font-black text-slate-900">編輯座位</h3>
+        <button type="button" onclick="closeSeatEditModal()" class="px-3 py-1 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">關閉</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">座號</label>
+          <input type="text" id="sm-num" placeholder="例：01" class="w-full text-base font-extrabold text-center border border-slate-300 rounded-xl px-3 py-2.5" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">學生姓名</label>
+          <input type="text" id="sm-name" placeholder="輸入姓名" class="w-full text-base font-extrabold border border-slate-300 rounded-xl px-3 py-2.5" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">快速點選顏色標記</label>
+        <div id="sm-color-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">標記文字（可自訂）</label>
+        <input type="text" id="sm-tag-text" placeholder="例：特生留意、小老師" class="w-full text-sm font-bold border border-slate-300 rounded-xl px-3 py-2.5" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">備註（選填）</label>
+        <input type="text" id="sm-note" placeholder="例：需提醒服藥、提早收作業" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
+      </div>
+
+      <button type="button" onclick="saveSeatEditModal()" class="w-full py-3 rounded-2xl text-base font-black bg-blue-900 hover:bg-blue-950 text-white shadow-sm">
+        儲存此座位
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== 薪資標準設定彈窗 ==================== -->
   <div id="stats-rate-settings-modal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
@@ -689,7 +874,7 @@
   </div>
 
   <!-- 浮動提示 Toast -->
-  <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast-box" class="no-print fixed bottom-20 lg:bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
     // =========================================================================
@@ -699,6 +884,7 @@
     const PHRASES_STORAGE_KEY = 'sub_teacher_phrases_v2';
     const SEAT_TAGS_STORAGE_KEY = 'sub_teacher_seat_tags_v2';
     const CUSTOM_RATES_STORAGE_KEY = 'sub_teacher_custom_rates_v1';
+    const mqMobileLayout = window.matchMedia('(max-width: 1023px)');
 
     const COMMON_SUBJECTS = [
       '國語', '數學', '英語', '社會', '自然',
@@ -746,6 +932,9 @@
     let showEmptyStatsMonths = false;
     let editingRateMonthKey = null;
     let selectedKpiMonth = new Date().getMonth() + 1;
+    let wsMode = 'edit';
+    let isAllQuickExpanded = true;
+    let activeSeatModalCtx = { sgIdx: null, sIdx: null, colorKey: 'none' };
 
     function createDefaultPeriods() {
       const slots = ['早自習', '第一節', '第二節', '第三節', '第四節', '午餐', '午休', '第五節', '第六節', '第七節'];
@@ -838,9 +1027,7 @@
     }
 
     function saveCustomRatePresets() {
-      try {
-        localStorage.setItem(CUSTOM_RATES_STORAGE_KEY, JSON.stringify(customRatePresets));
-      } catch (e) {}
+      try { localStorage.setItem(CUSTOM_RATES_STORAGE_KEY, JSON.stringify(customRatePresets)); } catch (e) {}
     }
 
     function loadHubFromLocal() {
@@ -919,7 +1106,7 @@
     }
 
     // =========================================================================
-    // 3. 主分頁切換與吸頂高度動態對齊
+    // 3. 主分頁切換、編輯/速看切換與更多設定收合
     // =========================================================================
     function updateStickyToolbarOffset() {
       const header = document.querySelector('header');
@@ -927,6 +1114,36 @@
       if (header && stickyHelper) {
         stickyHelper.style.top = header.offsetHeight + 'px';
       }
+    }
+
+    function setWorkspaceMode(mode) {
+      wsMode = mode === 'quick' ? 'quick' : 'edit';
+      document.body.dataset.wsMode = wsMode;
+      const btnEdit = document.getElementById('btn-ws-mode-edit');
+      const btnQuick = document.getElementById('btn-ws-mode-quick');
+      if (btnEdit && btnQuick) {
+        if (wsMode === 'quick') {
+          btnQuick.className = 'h-8 px-2 sm:px-2.5 rounded-lg text-xs font-extrabold bg-blue-900 text-white shadow-sm whitespace-nowrap flex items-center gap-1';
+          btnEdit.className = 'h-8 px-2 sm:px-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1';
+        } else {
+          btnEdit.className = 'h-8 px-2 sm:px-2.5 rounded-lg text-xs font-extrabold bg-blue-900 text-white shadow-sm whitespace-nowrap flex items-center gap-1';
+          btnQuick.className = 'h-8 px-2 sm:px-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1';
+        }
+      }
+      if (wsMode === 'quick') renderQuickPeriodsView();
+    }
+
+    function toggleWsMoreSettings() {
+      const panel = document.getElementById('ws-more-settings-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+    }
+
+    function toggleAllQuickCards() {
+      isAllQuickExpanded = !isAllQuickExpanded;
+      document.querySelectorAll('#periods-quick-list details').forEach((d) => {
+        d.open = isAllQuickExpanded;
+      });
     }
 
     function switchMainTab(tab) {
@@ -941,6 +1158,10 @@
             : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 shrink-0';
         }
       });
+
+      const wsModeWrap = document.getElementById('header-ws-mode-wrap');
+      if (wsModeWrap) wsModeWrap.classList.toggle('hidden', tab !== 'workspace');
+      closeHeaderMoreMenu();
 
       if (tab === 'calendar') renderCalendar();
       if (tab === 'workspace') {
@@ -1140,37 +1361,7 @@
         renderSessionTabs();
       }
       renderPreview();
-    }
-
-    function copyFromLatestRecord() {
-      const dates = Object.keys(hubState.records).sort().reverse();
-      let source = null;
-      for (const d of dates) {
-        const found = (hubState.records[d] || []).find((r) => r.id !== getActiveRecord().id && hasMeaningfulRecordData(r));
-        if (found) { source = found; break; }
-      }
-      if (!source) { showToast('找不到先前的代課紀錄可複製'); return; }
-      const curr = getActiveRecord();
-      curr.subType = source.subType;
-      curr.school = source.school;
-      curr.className = source.className;
-      curr.teacherName = source.teacherName;
-      curr.daysCount = source.daysCount;
-      curr.hasHomeroomAllowance = source.hasHomeroomAllowance !== false;
-      curr.periodsCount = source.periodsCount;
-      curr.fundingType = source.fundingType || 'public';
-      curr.scheduleImage = source.scheduleImage || '';
-      curr.campusMapImage = source.campusMapImage || '';
-      curr.campusMapNote = source.campusMapNote || '';
-      curr.periods = (source.periods || []).map((p) => ({
-        ...p,
-        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        tasksHtml: '', links: '', images: []
-      }));
-      curr.seatingGroups = JSON.parse(JSON.stringify(source.seatingGroups || []));
-      saveHubToLocal();
-      renderWorkspace();
-      showToast(`已複製 ${source.date}（${source.school}）的課表與座位設定！`);
+      if (key === 'scheduleNotesHtml' && wsMode === 'quick') renderQuickPeriodsView();
     }
 
     function updateContactHintBox() {
@@ -1238,6 +1429,7 @@
       syncScheduleImageUI();
       syncCampusMapUI();
       renderPeriodsEditor();
+      renderQuickPeriodsView();
       renderActivitiesEditor();
       renderSeatingEditor();
       renderPreview();
@@ -1277,7 +1469,7 @@
       const file = event.target.files[0]; if (!file) return;
       compressImageFile(file, 1300, (dataUrl) => {
         getActiveRecord().scheduleImage = dataUrl;
-        scheduleImageZoomPct = 100; isScheduleImageCollapsed = false;
+        scheduleImageZoomPct = 100; isScheduleImageCollapsed = false; const sd = document.getElementById('schedule-drawer-panel'); if (sd) sd.classList.remove('hidden');
         saveHubToLocal(); syncScheduleImageUI(); renderPreview();
       });
       event.target.value = '';
@@ -1323,6 +1515,52 @@
 
     function savePhrasesToLocal() { try { localStorage.setItem(PHRASES_STORAGE_KEY, JSON.stringify(customQuickPhrases)); } catch (e) {} }
 
+    let isPhraseManageMode = false;
+
+    function toggleHeaderMoreMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('header-more-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+    function closeHeaderMoreMenu() {
+      const menu = document.getElementById('header-more-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#header-more-menu') && !e.target.closest('#btn-header-more-menu')) {
+        closeHeaderMoreMenu();
+      }
+    });
+
+    function openExportModal() {
+      const m = document.getElementById('ws-export-modal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeExportModal() {
+      const m = document.getElementById('ws-export-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function toggleScheduleDrawer() {
+      const panel = document.getElementById('schedule-drawer-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const pPanel = document.getElementById('phrases-drawer-panel');
+      if (pPanel && !panel.classList.contains('hidden')) pPanel.classList.add('hidden');
+    }
+    function togglePhrasesDrawer() {
+      const panel = document.getElementById('phrases-drawer-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const sPanel = document.getElementById('schedule-drawer-panel');
+      if (sPanel && !panel.classList.contains('hidden')) sPanel.classList.add('hidden');
+    }
+    function togglePhraseManageMode() {
+      isPhraseManageMode = !isPhraseManageMode;
+      const btn = document.getElementById('btn-toggle-phrase-manage');
+      if (btn) btn.textContent = isPhraseManageMode ? '完成' : '管理';
+      renderQuickPhrases();
+    }
+
     function renderQuickPhrases() {
       const container = document.getElementById('quick-phrases-container');
       const countLabel = document.getElementById('phrase-count-label');
@@ -1338,12 +1576,14 @@
         btn.textContent = phrase;
         btn.onmousedown = (e) => { e.preventDefault(); insertPhraseToFocused(phrase); };
         chip.appendChild(btn);
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'px-1.5 py-1 text-[11px] font-bold text-slate-400 hover:text-red-600 hover:bg-red-50 border-l border-slate-200';
-        del.textContent = '×';
-        del.onclick = () => { customQuickPhrases.splice(idx, 1); savePhrasesToLocal(); renderQuickPhrases(); };
-        chip.appendChild(del);
+        if (isPhraseManageMode) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'px-1.5 py-1 text-[11px] font-bold text-red-600 hover:bg-red-50 border-l border-slate-200';
+          del.textContent = '×';
+          del.onclick = () => { customQuickPhrases.splice(idx, 1); savePhrasesToLocal(); renderQuickPhrases(); };
+          chip.appendChild(del);
+        }
         container.appendChild(chip);
       });
     }
@@ -1429,8 +1669,52 @@
     }
 
     // =========================================================================
-    // 7. 課表節次編輯器
+    // 7. 課表節次編輯器 ＋ 速看模式大字卡片
     // =========================================================================
+    function renderQuickPeriodsView() {
+      const rec = getActiveRecord();
+      const container = document.getElementById('periods-quick-list');
+      const notesBox = document.getElementById('quick-schedule-notes-box');
+      if (!container) return;
+
+      const visible = (rec.periods || []).filter((p) => {
+        const plain = (p.tasksHtml || '').replace(/<[^>]*>/g, '').trim();
+        return (p.subject || '').trim() || plain || (p.images || []).length > 0 || (p.links || '').trim();
+      });
+
+      if (visible.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚無填寫課表事項，切回「✏️ 編輯」即可新增。</div>`;
+      } else {
+        container.innerHTML = visible.map((p) => {
+          const titleRight = (p.subject || '').trim() ? `｜${escapeHtml(p.subject)}` : '';
+          const bodyHtml = getSanitizedRichHTML(p.tasksHtml) || '<span class="text-slate-400">（無文字備註）</span>';
+          const linkHtml = (p.links || '').trim() ? `<div class="mt-2 text-xs font-bold text-blue-700 break-all">🔗 <a href="${escapeAttr(p.links)}" target="_blank" class="underline">${escapeHtml(p.links)}</a></div>` : '';
+          const imgsHtml = (p.images && p.images.length > 0)
+            ? `<div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">${p.images.map((im) => `<div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50 text-center"><img src="${im.dataUrl}" class="max-h-48 mx-auto object-contain rounded" />${im.caption ? `<div class="text-xs text-slate-600 mt-1">${escapeHtml(im.caption)}</div>` : ''}</div>`).join('')}</div>`
+            : '';
+          return `
+            <details ${isAllQuickExpanded ? 'open' : ''} class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden shadow-2xs">
+              <summary class="px-4 py-3 cursor-pointer flex items-center justify-between gap-2 font-black text-base text-slate-900 bg-white hover:bg-blue-50/50 select-none">
+                <span>${escapeHtml(p.timeSlot)}${titleRight}</span>
+                <span class="text-xs font-bold text-blue-800">展開/收合</span>
+              </summary>
+              <div class="px-4 py-3 text-base leading-relaxed text-slate-800 border-t border-slate-100 bg-white">
+                ${bodyHtml}
+                ${linkHtml}
+                ${imgsHtml}
+              </div>
+            </details>`;
+        }).join('');
+      }
+
+      if (notesBox) {
+        const plainNotes = (rec.scheduleNotesHtml || '').replace(/<[^>]*>/g, '').trim();
+        notesBox.innerHTML = plainNotes
+          ? `<div class="mt-2 rounded-2xl border border-amber-300 bg-amber-50/80 p-3.5 text-sm leading-relaxed text-slate-900"><div class="font-black text-amber-900 mb-1">📌 課表附註 / 導師額外叮嚀</div>${getSanitizedRichHTML(rec.scheduleNotesHtml)}</div>`
+          : '';
+      }
+    }
+
     function renderPeriodsEditor() {
       const rec = getActiveRecord();
       const container = document.getElementById('periods-list');
@@ -1520,32 +1804,36 @@
       const wasNon = NO_SUBJECT_SLOTS.includes((p.timeSlot || '').trim());
       p.timeSlot = val;
       const isNon = NO_SUBJECT_SLOTS.includes(val.trim());
-      saveHubToLocal(); if (wasNon !== isNon) renderPeriodsEditor(); renderPreview();
+      saveHubToLocal(); if (wasNon !== isNon) renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview();
     }
 
     function handlePeriodSubjectSelect(idx, val) {
       const p = getActiveRecord().periods[idx]; if (!p) return;
       p.subjectSelect = val;
       if (val === '其他') { if (COMMON_SUBJECTS.includes(p.subject)) p.subject = ''; } else { p.subject = val; }
-      saveHubToLocal(); renderPeriodsEditor(); renderPreview();
+      saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview();
     }
 
-    function updatePeriodField(idx, key, val) { const p = getActiveRecord().periods[idx]; if (!p) return; p[key] = val; saveHubToLocal(); renderPreview(); }
-    function addPeriodRow() { getActiveRecord().periods.push({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), timeSlot: '第八節', subject: '', subjectSelect: '', tasksHtml: '', links: '', images: [] }); saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
-    function deletePeriod(idx) { const list = getActiveRecord().periods; if (list.length <= 1) return; list.splice(idx, 1); saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
-    function movePeriod(idx, dir) { const list = getActiveRecord().periods; const t = idx + dir; if (t < 0 || t >= list.length) return; [list[idx], list[t]] = [list[t], list[idx]]; saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
+    function updatePeriodField(idx, key, val) {
+      const p = getActiveRecord().periods[idx]; if (!p) return;
+      p[key] = val; saveHubToLocal(); renderPreview();
+      if (wsMode === 'quick') renderQuickPeriodsView();
+    }
+    function addPeriodRow() { getActiveRecord().periods.push({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), timeSlot: '第八節', subject: '', subjectSelect: '', tasksHtml: '', links: '', images: [] }); saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview(); }
+    function deletePeriod(idx) { const list = getActiveRecord().periods; if (list.length <= 1) return; list.splice(idx, 1); saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview(); }
+    function movePeriod(idx, dir) { const list = getActiveRecord().periods; const t = idx + dir; if (t < 0 || t >= list.length) return; [list[idx], list[t]] = [list[t], list[idx]]; saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview(); }
     function handlePeriodImagesUpload(event, pIdx) {
       const files = Array.from(event.target.files || []); if (!files.length) return;
       const p = getActiveRecord().periods[pIdx]; let done = 0;
-      files.forEach((f) => compressImageFile(f, 950, (dataUrl) => { p.images.push({ id: 'pi_' + Date.now(), dataUrl, caption: '' }); if (++done === files.length) { saveHubToLocal(); renderPeriodsEditor(); renderPreview(); } }));
+      files.forEach((f) => compressImageFile(f, 950, (dataUrl) => { p.images.push({ id: 'pi_' + Date.now(), dataUrl, caption: '' }); if (++done === files.length) { saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview(); } }));
       event.target.value = '';
     }
     function updatePeriodImageCaption(pIdx, imgIdx, val) { getActiveRecord().periods[pIdx].images[imgIdx].caption = val; saveHubToLocal(); renderPreview(); }
-    function rotatePeriodImage(pIdx, imgIdx) { const o = getActiveRecord().periods[pIdx].images[imgIdx]; rotateDataUrl90(o.dataUrl, (r) => { o.dataUrl = r; saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }); }
-    function removePeriodImage(pIdx, imgIdx) { getActiveRecord().periods[pIdx].images.splice(imgIdx, 1); saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
+    function rotatePeriodImage(pIdx, imgIdx) { const o = getActiveRecord().periods[pIdx].images[imgIdx]; rotateDataUrl90(o.dataUrl, (r) => { o.dataUrl = r; saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview(); }); }
+    function removePeriodImage(pIdx, imgIdx) { getActiveRecord().periods[pIdx].images.splice(imgIdx, 1); saveHubToLocal(); renderPeriodsEditor(); renderQuickPeriodsView(); renderPreview(); }
 
     // =========================================================================
-    // 8. 活動與座位表編輯器
+    // 8. 活動與座位表編輯器（桌機行內編輯 / 手機平板 Bottom Sheet 事件委派）
     // =========================================================================
     function addActivityBlock() { getActiveRecord().activities.push({ id: 'act_' + Date.now(), title: '當日學校活動', descriptionHtml: '', images: [] }); saveHubToLocal(); renderActivitiesEditor(); renderPreview(); }
     function deleteActivityBlock(idx) { getActiveRecord().activities.splice(idx, 1); saveHubToLocal(); renderActivitiesEditor(); renderPreview(); }
@@ -1578,6 +1866,66 @@
         }
         container.appendChild(card);
       });
+    }
+
+    function openSeatEditModal(sgIdx, sIdx) {
+      const sg = getActiveRecord().seatingGroups[sgIdx];
+      if (!sg) return;
+      if (!sg.seats[sIdx]) sg.seats[sIdx] = { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
+      const seat = sg.seats[sIdx];
+      activeSeatModalCtx = { sgIdx, sIdx, colorKey: seat.colorKey || 'none' };
+
+      document.getElementById('seat-modal-title').textContent = `${sg.title || '座位表'}｜第 ${sIdx + 1} 格`;
+      document.getElementById('sm-num').value = seat.num || '';
+      document.getElementById('sm-name').value = seat.name || '';
+      document.getElementById('sm-tag-text').value = seat.tagText || '';
+      document.getElementById('sm-note').value = seat.note || '';
+      renderSeatModalColorButtons();
+
+      const modal = document.getElementById('seat-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderSeatModalColorButtons() {
+      const box = document.getElementById('sm-color-buttons');
+      if (!box) return;
+      box.innerHTML = SEAT_COLOR_OPTIONS.map((opt) => {
+        const isSel = activeSeatModalCtx.colorKey === opt.key;
+        return `<button type="button" onclick="selectSeatModalColor('${opt.key}')" style="background:${opt.bg}; border-color:${isSel ? '#0F172A' : opt.border}; color:${opt.text};" class="px-2.5 py-2.5 rounded-xl text-xs font-extrabold border-2 ${isSel ? 'ring-2 ring-blue-600' : ''}">${escapeHtml(opt.name)}</button>`;
+      }).join('');
+    }
+
+    function selectSeatModalColor(colorKey) {
+      activeSeatModalCtx.colorKey = colorKey;
+      const found = SEAT_COLOR_OPTIONS.find((c) => c.key === colorKey);
+      const tagInp = document.getElementById('sm-tag-text');
+      if (found && found.defaultText) tagInp.value = found.defaultText;
+      else if (colorKey === 'none') tagInp.value = '';
+      renderSeatModalColorButtons();
+    }
+
+    function saveSeatEditModal() {
+      const { sgIdx, sIdx, colorKey } = activeSeatModalCtx;
+      if (sgIdx === null || sIdx === null) return;
+      const seat = getActiveRecord().seatingGroups[sgIdx].seats[sIdx];
+      seat.num = (document.getElementById('sm-num').value || '').trim();
+      seat.name = (document.getElementById('sm-name').value || '').trim();
+      seat.colorKey = colorKey;
+      seat.tagText = (document.getElementById('sm-tag-text').value || '').trim();
+      seat.note = (document.getElementById('sm-note').value || '').trim();
+      if (seat.tagText) rememberSeatTag(seat.tagText);
+      saveHubToLocal();
+      renderSeatingEditor();
+      renderPreview();
+      closeSeatEditModal();
+      showToast('已更新座位資料');
+    }
+
+    function closeSeatEditModal() {
+      const modal = document.getElementById('seat-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function addSeatingGroup(mode) {
@@ -1619,32 +1967,51 @@
       rec.seatingGroups.forEach((sg, sgIdx) => {
         const card = document.createElement('div'); card.className = 'rounded-xl border border-emerald-200 bg-emerald-50/20 p-3 space-y-2.5';
         const header = document.createElement('div'); header.className = 'flex items-center gap-1.5';
-        header.innerHTML = `<input type="text" value="${escapeAttr(sg.title)}" placeholder="座位表標題" oninput="getActiveRecord().seatingGroups[${sgIdx}].title = this.value; saveHubToLocal(); renderPreview();" class="flex-1 text-xs sm:text-sm font-extrabold bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5" /><button type="button" onclick="getActiveRecord().seatingGroups.splice(${sgIdx},1); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200">刪除</button>`;
+        header.innerHTML = `<input type="text" value="${escapeAttr(sg.title)}" placeholder="座位表標題" oninput="getActiveRecord().seatingGroups[${sgIdx}].title = this.value; saveHubToLocal(); renderPreview();" class="flex-1 text-xs sm:text-sm font-extrabold bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5" /><button type="button" onclick="getActiveRecord().seatingGroups.splice(${sgIdx},1); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="edit-only-ui px-2.5 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200">刪除</button>`;
         card.appendChild(header);
         if (sg.mode === 'image') {
           const box = document.createElement('div'); box.className = 'space-y-2';
-          box.innerHTML = `<div class="flex flex-wrap items-center gap-2"><input type="text" value="${escapeAttr(sg.note || '')}" placeholder="備註（選填）" oninput="getActiveRecord().seatingGroups[${sgIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /><label class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white cursor-pointer">選擇座位表圖片<input type="file" accept="image/*" class="hidden" onchange="handleSeatingImg(event, ${sgIdx})" /></label></div>${sg.image ? `<img src="${sg.image}" class="max-h-48 mx-auto object-contain rounded border border-slate-200" />` : ''}`;
+          box.innerHTML = `<div class="edit-only-ui flex flex-wrap items-center gap-2"><input type="text" value="${escapeAttr(sg.note || '')}" placeholder="備註（選填）" oninput="getActiveRecord().seatingGroups[${sgIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /><label class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white cursor-pointer">選擇座位表圖片<input type="file" accept="image/*" class="hidden" onchange="handleSeatingImg(event, ${sgIdx})" /></label></div>${sg.image ? `<img src="${sg.image}" class="max-h-60 mx-auto object-contain rounded border border-slate-200" />` : ''}`;
           card.appendChild(box);
         } else {
           if (!Array.isArray(sg.rosterList)) sg.rosterList = [];
-          const ctrl = document.createElement('div'); ctrl.className = 'space-y-2 text-xs';
+          const ctrl = document.createElement('div'); ctrl.className = 'edit-only-ui space-y-2 text-xs';
           ctrl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><label class="font-bold">行：<input type="number" min="1" max="10" value="${sg.cols}" onchange="getActiveRecord().seatingGroups[${sgIdx}].cols = Math.max(1,Math.min(10,+this.value||6)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><label class="font-bold">排：<input type="number" min="1" max="10" value="${sg.rows}" onchange="getActiveRecord().seatingGroups[${sgIdx}].rows = Math.max(1,Math.min(10,+this.value||5)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><button type="button" onclick="document.getElementById('hub-roster-${sgIdx}').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">📋 匯入名單 (${sg.rosterList.length}人)</button></div><div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5"><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'top')" class="px-2 py-0.5 rounded text-[11px] font-bold ${(sg.podiumPos||'top')==='top'?'bg-blue-900 text-white':'text-slate-600'}">講台在前(上)</button><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'bottom')" class="px-2 py-0.5 rounded text-[11px] font-bold ${sg.podiumPos==='bottom'?'bg-blue-900 text-white':'text-slate-600'}">講台在後(下)</button></div></div><div id="hub-roster-${sgIdx}" class="${sg.rosterList.length > 0 ? 'hidden' : ''} bg-white p-2 rounded-lg border border-emerald-200 space-y-1.5"><textarea rows="3" placeholder="01 王小明&#10;02 陳小華" oninput="getActiveRecord().seatingGroups[${sgIdx}].rawRoster = this.value; saveHubToLocal();" class="w-full border border-slate-300 rounded p-1.5 text-xs">${escapeHtml(sg.rawRoster || '')}</textarea><button type="button" onclick="importHubRoster(${sgIdx})" class="px-3 py-1 rounded bg-emerald-700 text-white font-bold">匯入並依序填入</button></div>`;
           card.appendChild(ctrl);
           const podiumBar = document.createElement('div'); podiumBar.className = 'text-center text-xs font-extrabold bg-slate-200/80 text-slate-800 rounded-lg py-1 border border-slate-300';
           podiumBar.textContent = sg.podiumPos === 'bottom' ? '【 講 台 / 黑 板 （後） 】' : '【 講 台 / 黑 板 （前） 】';
-          const gridWrap = document.createElement('div'); gridWrap.className = 'grid gap-1.5'; gridWrap.style.gridTemplateColumns = `repeat(${sg.cols}, minmax(0, 1fr))`;
+
+          const scrollWrap = document.createElement('div'); scrollWrap.className = 'seat-grid-scroll';
+          const gridWrap = document.createElement('div'); gridWrap.className = 'seat-grid-inner grid gap-1.5'; gridWrap.style.gridTemplateColumns = `repeat(${sg.cols}, minmax(0, 1fr))`;
           const total = sg.cols * sg.rows;
           for (let sIdx = 0; sIdx < total; sIdx++) {
             if (!sg.seats[sIdx]) sg.seats[sIdx] = { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
             const seat = sg.seats[sIdx];
             const cObj = SEAT_COLOR_OPTIONS.find((c) => c.key === (seat.colorKey || 'none')) || SEAT_COLOR_OPTIONS[0];
             const isMarked = cObj.key !== 'none';
-            const cell = document.createElement('div'); cell.className = 'rounded-lg border p-1.5 flex flex-col gap-1'; cell.style.backgroundColor = cObj.bg; cell.style.borderColor = cObj.border;
+            const cell = document.createElement('div');
+            cell.className = 'seat-cell-card rounded-lg border p-1.5 flex flex-col gap-1';
+            cell.dataset.sgIdx = sgIdx;
+            cell.dataset.sIdx = sIdx;
+            cell.style.backgroundColor = cObj.bg;
+            cell.style.borderColor = cObj.border;
             const savedPillsHtml = savedSeatTags.map((tg, tIdx) => `<span class="inline-flex items-center bg-white border border-slate-300 rounded px-1 text-[10px]"><button type="button" onclick="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText='${escapeAttr(tg)}'; saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="font-bold text-slate-700">${escapeHtml(tg)}</button><button type="button" onclick="deleteSavedSeatTag(${tIdx})" class="ml-1 text-red-500 font-bold">×</button></span>`).join('');
-            cell.innerHTML = `<div class="flex items-center justify-between gap-0.5"><input type="text" value="${escapeAttr(seat.num)}" placeholder="號" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].num = this.value; saveHubToLocal(); renderPreview();" class="w-7 text-[11px] font-bold text-center border-b border-slate-200 bg-transparent focus:outline-none" /><button type="button" onclick="cycleSeatColor(${sgIdx}, ${sIdx})" class="px-1 py-0.5 rounded text-[10px] font-bold border border-slate-300 bg-white/80 hover:bg-white">${seat.tagText || '標記'}</button></div><input type="text" value="${escapeAttr(seat.name)}" placeholder="姓名" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].name = this.value; saveHubToLocal(); renderPreview();" class="w-full text-xs font-extrabold text-center bg-transparent focus:outline-none" />${isMarked ? `<div class="pt-1 border-t border-black/10 space-y-1"><div class="flex flex-wrap gap-1 justify-center">${SEAT_COLOR_OPTIONS.map((opt) => `<button type="button" onclick="setSeatColor(${sgIdx}, ${sIdx}, '${opt.key}')" title="${opt.name}" style="background:${opt.bg}; border-color:${opt.border};" class="w-3.5 h-3.5 rounded-full border"></button>`).join('')}</div><input type="text" value="${escapeAttr(seat.tagText || '')}" placeholder="標記文字" onchange="rememberSeatTag(this.value); renderSeatingEditor();" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] font-bold text-center bg-white/90 border border-slate-300 rounded px-1 py-0.5" />${savedSeatTags.length > 0 ? `<div class="flex flex-wrap gap-0.5">${savedPillsHtml}</div>` : ''}</div>` : ''}<input type="text" value="${escapeAttr(seat.note || '')}" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] text-center bg-white/60 border border-slate-200/80 rounded px-1 py-0.5 focus:bg-white focus:outline-none" />`;
+            cell.innerHTML = `
+              <div class="seat-mobile-summary text-center w-full" style="color:${cObj.text};">
+                <div class="text-[11px] font-bold opacity-80">${escapeHtml(seat.num || '')}</div>
+                <div class="text-sm font-black leading-tight">${escapeHtml(seat.name || '點此輸入')}</div>
+                ${seat.tagText ? `<div class="text-[10px] font-bold mt-0.5">[${escapeHtml(seat.tagText)}]</div>` : ''}
+              </div>
+              <div class="seat-desktop-controls flex flex-col gap-1 w-full">
+                <div class="flex items-center justify-between gap-0.5"><input type="text" value="${escapeAttr(seat.num)}" placeholder="號" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].num = this.value; saveHubToLocal(); renderPreview();" class="w-7 text-[11px] font-bold text-center border-b border-slate-200 bg-transparent focus:outline-none" /><button type="button" onclick="cycleSeatColor(${sgIdx}, ${sIdx})" class="px-1 py-0.5 rounded text-[10px] font-bold border border-slate-300 bg-white/80 hover:bg-white">${seat.tagText || '標記'}</button></div>
+                <input type="text" value="${escapeAttr(seat.name)}" placeholder="姓名" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].name = this.value; saveHubToLocal(); renderPreview();" class="w-full text-xs font-extrabold text-center bg-transparent focus:outline-none" />
+                ${isMarked ? `<div class="pt-1 border-t border-black/10 space-y-1"><div class="flex flex-wrap gap-1 justify-center">${SEAT_COLOR_OPTIONS.map((opt) => `<button type="button" onclick="setSeatColor(${sgIdx}, ${sIdx}, '${opt.key}')" title="${opt.name}" style="background:${opt.bg}; border-color:${opt.border};" class="w-3.5 h-3.5 rounded-full border"></button>`).join('')}</div><input type="text" value="${escapeAttr(seat.tagText || '')}" placeholder="標記文字" onchange="rememberSeatTag(this.value); renderSeatingEditor();" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] font-bold text-center bg-white/90 border border-slate-300 rounded px-1 py-0.5" />${savedSeatTags.length > 0 ? `<div class="flex flex-wrap gap-0.5">${savedPillsHtml}</div>` : ''}</div>` : ''}
+                <input type="text" value="${escapeAttr(seat.note || '')}" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] text-center bg-white/60 border border-slate-200/80 rounded px-1 py-0.5 focus:bg-white focus:outline-none" />
+              </div>`;
             gridWrap.appendChild(cell);
           }
-          if (sg.podiumPos === 'bottom') { card.appendChild(gridWrap); card.appendChild(podiumBar); } else { card.appendChild(podiumBar); card.appendChild(gridWrap); }
+          scrollWrap.appendChild(gridWrap);
+          if (sg.podiumPos === 'bottom') { card.appendChild(scrollWrap); card.appendChild(podiumBar); } else { card.appendChild(podiumBar); card.appendChild(scrollWrap); }
         }
         container.appendChild(card);
       });
@@ -2090,6 +2457,19 @@
       loadHubFromLocal();
       renderQuickPhrases();
       refreshContactDatalists();
+
+      // 單一事件委派：手機/平板點擊座位格開啟 Bottom Sheet，桌機維持原本行內編輯
+      document.getElementById('seating-groups-list').addEventListener('click', (e) => {
+        if (!mqMobileLayout.matches) return;
+        const cell = e.target.closest('.seat-cell-card');
+        if (!cell) return;
+        const sgIdx = parseInt(cell.dataset.sgIdx, 10);
+        const sIdx = parseInt(cell.dataset.sIdx, 10);
+        if (!isNaN(sgIdx) && !isNaN(sIdx)) {
+          openSeatEditModal(sgIdx, sIdx);
+        }
+      });
+
       switchMainTab(hubState.activeTab || 'calendar');
       window.addEventListener('resize', updateStickyToolbarOffset);
     });
