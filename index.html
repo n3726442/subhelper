@@ -110,18 +110,13 @@
         </button>
       </nav>
 
-      <!-- 全域備份／還原與雲端同步 -->
+      <!-- 全域備份／還原（支援完整圖片跨裝置同步） -->
       <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" onclick="openCloudSyncModal()"
-          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 flex items-center gap-1">
-          <span>☁️ 雲端同步</span>
-          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-        </button>
         <button type="button" onclick="exportFullHubBackup()"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300">
           💾 整年備份
         </button>
-        <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer">
+        <label class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer">
           📂 還原備份
           <input type="file" accept=".json" class="hidden" onchange="importFullHubBackup(event)" />
         </label>
@@ -188,7 +183,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 cursor-pointer">
           <input type="checkbox" id="ws-opt-hide-teacher" onchange="updateWsOption('hideTeacherName', this.checked)" class="rounded text-blue-800" />
-          <span>隱藏原任老師</span>
+          <span>隱藏任課老師</span>
         </label>
         <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-700 cursor-pointer">
           <input type="checkbox" id="ws-opt-hide-empty" onchange="updateWsOption('hideEmptyPeriods', this.checked)" class="rounded text-blue-800" />
@@ -211,7 +206,7 @@
       </div>
     </div>
 
-    <!-- 同日多場次切換列（支援同一天上午在 A 校導師、下午到 B 校鐘點代課） -->
+    <!-- 同日多場次切換列 -->
     <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5" id="ws-session-tabs"></div>
       <div class="flex items-center gap-1.5">
@@ -226,7 +221,7 @@
       </div>
     </div>
 
-    <!-- 雙欄主工作區：左側編輯(7欄) ＋ 右側獨立捲動預覽(5欄) -->
+    <!-- 雙欄主工作區 -->
     <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <section id="editor-pane" class="no-print lg:col-span-7 space-y-4 pb-10">
 
@@ -264,7 +259,7 @@
                 class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-700" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">原任老師姓名</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">任課老師姓名</label>
               <input type="text" id="ws-teacher" list="hub-teacher-datalist" placeholder="選填（可自動帶出習慣提醒）"
                 oninput="updateCurrentRecordField('teacherName', this.value); updateContactHintBox();"
                 class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-700" />
@@ -309,12 +304,10 @@
             </div>
           </div>
 
-          <!-- 學校／老師自動聯想聯絡與習慣提醒框 -->
-          <div id="ws-contact-hint-box" class="hidden rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-blue-950 space-y-1">
-          </div>
+          <div id="ws-contact-hint-box" class="hidden rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-blue-950 space-y-1"></div>
         </div>
 
-        <!-- 卡片 2：當日課表與應做事項（常駐吸頂課表對照＋反白換色＋調整字級＋自訂片語） -->
+        <!-- 卡片 2：當日課表與應做事項 -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
@@ -324,9 +317,7 @@
             <span class="text-xs text-slate-500">捲動輸入各節時，課表圖片、反白換色、調整字級與片語小幫手會凍結在上方</span>
           </div>
 
-          <!-- 吸頂凍結工具區 -->
           <div id="sticky-schedule-helper" class="sticky top-[58px] z-30 space-y-2 bg-white/95 backdrop-blur-xs pt-1 pb-2.5 border-b border-slate-200 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.18)]">
-            <!-- 上傳課表圖片 -->
             <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <span class="text-xs font-bold text-blue-900">📷 課表照片對照：</span>
@@ -348,7 +339,6 @@
               </div>
             </div>
 
-            <!-- 反白文字顏色 ＋ 調整文字大小 ＋ 快速輸入小幫手 -->
             <div class="rounded-xl bg-amber-50/95 border border-amber-200 p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-amber-200/80">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -371,7 +361,6 @@
                   </button>
                 </div>
 
-                <!-- 調整文字大小控制鈕 -->
                 <div class="flex flex-wrap items-center gap-1">
                   <span class="text-xs font-extrabold text-slate-800">🔠 字體大小：</span>
                   <button type="button" onmousedown="event.preventDefault(); applyRichFontSize('12px')"
@@ -403,7 +392,6 @@
             </div>
           </div>
 
-          <!-- 各節課表列表 -->
           <div id="periods-list" class="space-y-3"></div>
 
           <div class="pt-1">
@@ -412,7 +400,6 @@
             </button>
           </div>
 
-          <!-- 課表下方附註欄位（方便直接貼上導師額外叮嚀內容） -->
           <div class="pt-3 border-t border-slate-200 space-y-1.5">
             <label class="block text-xs sm:text-sm font-extrabold text-slate-800">📌 課表附註 / 導師額外叮嚀（可直接貼上整段叮嚀文字）</label>
             <div id="ws-schedule-notes" contenteditable="true"
@@ -482,7 +469,6 @@
             </div>
           </div>
 
-          <!-- 預設標記說明 ＋ 綠底/灰底自填說明 -->
           <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs text-slate-700 space-y-1">
             <div class="font-extrabold text-emerald-950">🏷️ 座位標記說明（點擊格子右上角「標記」可循環切換，或展開點色票直接帶入並自訂）：</div>
             <div class="flex flex-wrap items-center gap-2">
@@ -499,7 +485,7 @@
 
       </section>
 
-      <!-- 右側獨立捲動預覽區 (5 欄) -->
+      <!-- 右側獨立捲動預覽區 -->
       <section id="preview-pane" class="lg:col-span-5 lg:sticky lg:top-[68px] lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto space-y-3 pr-0.5">
         <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-2.5 flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -513,76 +499,80 @@
     </div>
   </main>
 
-  <!-- ==================== 視圖 3：年度統計報表 ==================== -->
+  <!-- ==================== 視圖 3：年度統計報表（極簡儀表板版） ==================== -->
   <main id="view-stats" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-5 space-y-4">
-    <!-- 頂部篩選與薪資標準設定卡 -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+    <!-- 第一區：極簡頂部列 ＋ 單行標準提示條 -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-base sm:text-lg font-black text-slate-900">📊 年度跨校代課時數與薪資統計</h2>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">📊 年度統計</h2>
           <select id="stats-year-select" onchange="renderStatsView()"
             class="text-sm font-extrabold border border-slate-300 rounded-xl px-3 py-1.5 bg-slate-50 text-blue-900">
           </select>
         </div>
-        <button type="button" onclick="exportStatsCSV()"
-          class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">
-          📥 匯出年度對帳報表 (.csv)
-        </button>
-      </div>
-
-      <!-- 115年官方薪級快帶 ＋ 未來調薪自訂方案 ＋ 鐘點費與導師費設定 -->
-      <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-blue-950">💰 薪資標準快速帶入（115年版官方明細表 / 自訂調薪方案）：</span>
-          <button type="button" onclick="openCustomRateModal()"
-            class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-blue-100 text-blue-900 border border-blue-300">
-            ＋ 新增自訂薪資方案（如 116 調薪）
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openStatsRateSettingsModal()"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300">
+            ⚙️ 薪資標準設定
+          </button>
+          <button type="button" onclick="exportStatsCSV()"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">
+            📥 匯出 CSV
           </button>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">學歷及資格（依當月 28/29/30/31 天自動折算日薪）</label>
-            <div class="flex gap-1.5">
-              <select id="stats-qual-select" class="flex-1 text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold"></select>
-              <button type="button" onclick="applyOfficialRatesForYear()"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-900 hover:bg-blue-950 text-white shrink-0">
-                ⚡ 帶入全年日薪
-              </button>
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">科任鐘點費（元/節，國小405/國中455/高中505）</label>
-            <input type="number" id="stats-hourly-rate" min="0" step="5"
-              oninput="updateYearHourlyRate(this.value)"
-              class="w-full text-xs sm:text-sm font-extrabold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">月導師費（元/月，預設 4,000 按日折算）</label>
-            <div class="flex gap-1">
-              <input type="number" id="stats-homeroom-monthly" min="0" step="100"
-                oninput="updateYearHomeroomMonthly(this.value)"
-                class="w-full text-xs sm:text-sm font-extrabold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-              <button type="button" onclick="updateYearHomeroomMonthly(4000)" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 hover:bg-slate-100 shrink-0">4000</button>
-            </div>
-          </div>
-        </div>
+      <div id="stats-rate-summary-bar" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+        <span id="stats-rate-summary-text">目前標準：鐘點 $405/節 ｜ 導師費 $4,000/月（依大小月折算）</span>
+        <button type="button" onclick="openStatsRateSettingsModal()" class="text-blue-800 font-bold hover:underline">[修改標準]</button>
       </div>
     </div>
 
-    <!-- 總覽數據卡片 -->
+    <!-- 第二區：4 張核心數據卡 -->
     <div id="stats-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-    <!-- 各校累計統計表 -->
+    <!-- 第三區：二選一視圖分頁 -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-      <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🏫 各服務學校代課累計明細</h3>
-      <div class="overflow-x-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button type="button" id="stats-tab-month" onclick="setStatsSubTab('month')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-900 text-white shadow-sm">
+            📅 按月份檢視
+          </button>
+          <button type="button" id="stats-tab-school" onclick="setStatsSubTab('school')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900">
+            🏫 按學校檢視
+          </button>
+        </div>
+
+        <label id="stats-empty-months-wrap" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="stats-show-empty-months" onchange="toggleShowEmptyMonths(this.checked)" class="rounded text-blue-800 w-4 h-4" />
+          <span>顯示空白月份</span>
+        </label>
+      </div>
+
+      <div id="stats-panel-month" class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-800 border-b border-slate-300">
+              <th class="p-2.5 text-left font-extrabold">月份（點擊展開明細）</th>
+              <th class="p-2.5 text-center font-extrabold">導師（天）</th>
+              <th class="p-2.5 text-center font-extrabold">科任（節）</th>
+              <th class="p-2.5 text-center font-extrabold">日薪標準</th>
+              <th class="p-2.5 text-right font-extrabold">該月應領（未扣勞健保）</th>
+            </tr>
+          </thead>
+          <tbody id="stats-month-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div id="stats-panel-school" class="hidden overflow-x-auto">
         <table class="w-full text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="bg-slate-100 text-slate-800 border-b border-slate-300">
               <th class="p-2.5 text-left font-extrabold">學校名稱</th>
-              <th class="p-2.5 text-center font-extrabold">導師代課（天）</th>
-              <th class="p-2.5 text-center font-extrabold">科任鐘點（節）</th>
+              <th class="p-2.5 text-center font-extrabold">導師（天）</th>
+              <th class="p-2.5 text-center font-extrabold">科任（節）</th>
               <th class="p-2.5 text-center font-extrabold">公費 / 自費場次</th>
               <th class="p-2.5 text-right font-extrabold">預估應領（未扣勞健保）</th>
             </tr>
@@ -591,61 +581,78 @@
         </table>
       </div>
     </div>
-
-    <!-- 每月代課時數、月日薪設定與可展開詳細明細 -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📅 每月代課明細與日薪微調（點擊月份可展開查看逐日明細與刪除）</h3>
-        <span class="text-xs text-slate-500">大小月日薪可直接在表格內微調，系統自動重算</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs sm:text-sm border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-800 border-b border-slate-300">
-              <th class="p-2.5 text-left font-extrabold">月份（點擊展開）</th>
-              <th class="p-2.5 text-center font-extrabold">導師（天）</th>
-              <th class="p-2.5 text-center font-extrabold">該月日薪(元/天)</th>
-              <th class="p-2.5 text-center font-extrabold">每日導師費</th>
-              <th class="p-2.5 text-center font-extrabold">科任（節）</th>
-              <th class="p-2.5 text-right font-extrabold">該月應領（未扣勞健保）</th>
-            </tr>
-          </thead>
-          <tbody id="stats-month-tbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </div>
   </main>
 
-  <!-- ==================== 視圖 4：學校聯絡人與常配合老師名錄 ==================== -->
+  <!-- ==================== 視圖 4：學校與聯絡人 ==================== -->
   <main id="view-contacts" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-5">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- 左側：學校與聯絡人 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🏫 服務學校與教務聯絡資訊</h2>
-          <button type="button" onclick="addSchoolEntry()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white">
-            ＋ 新增學校
-          </button>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🏫 服務學校名錄（含 Google 地圖與平面圖）</h2>
+          <button type="button" onclick="addSchoolEntry()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white">＋ 新增學校</button>
         </div>
-        <p class="text-xs text-slate-500">建立各校地址（可一鍵開啟 Google 地圖導航）、教學組／人事分機與報到規則；填寫代課單時會自動提醒。</p>
         <div id="schools-list" class="space-y-3"></div>
       </div>
 
-      <!-- 右側：常配合老師 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">👩‍🏫 常配合老師名錄與交接習慣</h2>
-          <button type="button" onclick="addTeacherEntry()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">
-            ＋ 新增老師
-          </button>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">👩‍🏫 常配合老師與班級習慣提醒</h2>
+          <button type="button" onclick="addTeacherEntry()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">＋ 新增老師</button>
         </div>
-        <p class="text-xs text-slate-500">記錄常代課班級導師或科任老師的聯絡方式、考卷擺放位置與班級習慣。</p>
         <div id="teachers-list" class="space-y-3"></div>
       </div>
     </div>
   </main>
 
-  <!-- ==================== 新增自訂薪資方案彈窗（供未來 116 學年度調薪擴充） ==================== -->
+  <!-- ==================== 薪資標準設定彈窗 ==================== -->
+  <div id="stats-rate-settings-modal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-base font-extrabold text-slate-900">⚙️ 薪資標準設定（115年版 / 自訂調薪方案）</h3>
+        <button type="button" onclick="closeStatsRateSettingsModal()" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-slate-700">學歷及資格（依當月 28/29/30/31 天自動折算日薪）</label>
+            <button type="button" onclick="openCustomRateModal()" class="text-blue-800 font-bold hover:underline">＋ 新增自訂方案</button>
+          </div>
+          <div class="flex gap-2">
+            <select id="stats-qual-select" class="flex-1 border border-slate-300 rounded-xl px-2.5 py-2 bg-white font-semibold"></select>
+            <button type="button" onclick="applyOfficialRatesForYear()"
+              class="px-3.5 py-2 rounded-xl font-extrabold bg-blue-900 hover:bg-blue-950 text-white shrink-0">
+              ⚡ 帶入全年日薪
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">科任鐘點費（元/節，國小405/國中455/高中505）</label>
+            <input type="number" id="stats-hourly-rate" min="0" step="5"
+              oninput="updateYearHourlyRate(this.value)"
+              class="w-full text-sm font-extrabold border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">月導師費（元/月，預設 4,000 按日折算）</label>
+            <div class="flex gap-1.5">
+              <input type="number" id="stats-homeroom-monthly" min="0" step="100"
+                oninput="updateYearHomeroomMonthly(this.value)"
+                class="w-full text-sm font-extrabold border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+              <button type="button" onclick="updateYearHomeroomMonthly(4000)" class="px-2.5 py-1.5 font-bold rounded-xl bg-slate-100 border border-slate-300 hover:bg-slate-200 shrink-0">4000</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeStatsRateSettingsModal()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-blue-900 hover:bg-blue-950 text-white">完成設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增自訂薪資方案彈窗 ==================== -->
   <div id="custom-rate-modal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3.5">
       <h3 class="text-base font-extrabold text-slate-900">新增自訂薪資標準方案（免改程式碼）</h3>
@@ -681,90 +688,6 @@
     </div>
   </div>
 
-  <!-- ==================== 雲端同步設定與操作彈窗（每位老師可綁定自己的 Google 試算表） ==================== -->
-  <div id="cloud-sync-modal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">☁️</span>
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Google 試算表跨裝置雲端同步</h3>
-            <p class="text-xs text-slate-500">每位老師皆可貼上「自己專屬的 Google Apps Script 網址」，資料各自獨立存於私人雲端硬碟</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeCloudSyncModal()" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100">✕</button>
-      </div>
-
-      <!-- 網址設定與即時上傳／下載按鈕 -->
-      <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-3.5 space-y-3">
-        <div>
-          <label class="block text-xs font-extrabold text-sky-950 mb-1">🔗 您的 Google Apps Script 網頁應用程式網址（Web App URL）：</label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="cloud-script-url-input" placeholder="https://script.google.com/macros/s/xxxxxx/exec"
-              class="flex-1 text-xs sm:text-sm border border-sky-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-sky-600" />
-            <button type="button" onclick="saveCloudScriptUrl()"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-700 hover:bg-sky-800 text-white shrink-0">
-              儲存網址
-            </button>
-          </div>
-          <p id="cloud-last-sync-text" class="text-[11px] text-slate-600 mt-1.5">尚未設定雲端網址（設定後會保存在此瀏覽器中）</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button type="button" id="btn-cloud-push" onclick="syncPushToGoogleSheet()"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-900 hover:bg-blue-950 text-white shadow-sm flex items-center justify-center gap-1.5">
-            <span>⬆️ 上傳本機資料到雲端</span>
-          </button>
-          <button type="button" id="btn-cloud-pull" onclick="syncPullFromGoogleSheet()"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm flex items-center justify-center gap-1.5">
-            <span>⬇️ 從雲端下載覆蓋本機</span>
-          </button>
-        </div>
-        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-          💡 <b>跨裝置使用小提醒</b>：在學校電腦修改完按「⬆️ 上傳本機資料到雲端」；回家用手機或筆電打開網頁後，按「⬇️ 從雲端下載覆蓋本機」即可接續編輯！
-        </p>
-      </div>
-
-      <!-- 3 分鐘設定教學與一鍵複製 Apps Script 程式碼 -->
-      <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-extrabold text-slate-800">📖 3 分鐘建立自己專屬的 Google 試算表同步端點（免伺服器費用）</span>
-          <button type="button" onclick="copyGoogleAppsScriptCode()"
-            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs">
-            📋 一鍵複製 Apps Script 程式碼
-          </button>
-        </div>
-        <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1 leading-relaxed">
-          <li>開啟您的 <b>Google 雲端硬碟</b>，新增一份空白的 <b>Google 試算表</b>（可命名為「代課老師雲端備份」）。</li>
-          <li>在試算表上方選單點選 <b>「擴充功能」→「Apps Script」</b>，將編輯器內原本的程式碼全部清空，貼上上方複製的程式碼並按 <b>Ctrl+S 儲存</b>。</li>
-          <li>點擊右上角 <b>「部署」→「新增部署作業」</b>，類型選擇 <b>「網頁應用程式」</b>：
-            <ul class="list-disc list-inside pl-4 text-slate-600">
-              <li>執行身分：選擇 <b>「我」</b></li>
-              <li>誰可以存取：選擇 <b>「所有人」</b>（這樣手機與其他電腦免登入也能直接同步您的資料）</li>
-            </ul>
-          </li>
-          <li>按下「部署」並完成授權後，複製產生的 <b>「網頁應用程式網址（結尾為 /exec）」</b>，貼到上方欄位按「儲存網址」即完成！</li>
-        </ol>
-        <textarea id="gas-template-code" readonly rows="6"
-          class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 rounded-xl p-3 border border-slate-700 focus:outline-none">function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var data = sheet.getRange('A1').getValue();
-  var result = data ? data : JSON.stringify({ empty: true });
-  return ContentService.createTextOutput(result).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var raw = e.postData.contents;
-  sheet.getRange('A1').setValue(raw);
-  sheet.getRange('A2').setValue('最後同步時間：' + new Date().toLocaleString('zh-TW'));
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, savedAt: new Date().toISOString() }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</textarea>
-      </div>
-    </div>
-  </div>
-
   <!-- 浮動提示 Toast -->
   <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
@@ -776,8 +699,6 @@ function doPost(e) {
     const PHRASES_STORAGE_KEY = 'sub_teacher_phrases_v2';
     const SEAT_TAGS_STORAGE_KEY = 'sub_teacher_seat_tags_v2';
     const CUSTOM_RATES_STORAGE_KEY = 'sub_teacher_custom_rates_v1';
-    const CLOUD_URL_STORAGE_KEY = 'sub_teacher_cloud_gas_url_v1';
-    const CLOUD_LAST_SYNC_KEY = 'sub_teacher_cloud_last_sync_v1';
 
     const COMMON_SUBJECTS = [
       '國語', '數學', '英語', '社會', '自然',
@@ -821,6 +742,10 @@ function doPost(e) {
     let lastFocusedRichEditor = null;
     let savedSelectionRange = null;
     let expandedStatsMonths = {};
+    let statsSubTab = 'month';
+    let showEmptyStatsMonths = false;
+    let editingRateMonthKey = null;
+    let selectedKpiMonth = new Date().getMonth() + 1;
 
     function createDefaultPeriods() {
       const slots = ['早自習', '第一節', '第二節', '第三節', '第四節', '午餐', '午休', '第五節', '第六節', '第七節'];
@@ -839,14 +764,14 @@ function doPost(e) {
       return {
         id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         date: dateStr,
-        subType: 'homeroom', // 'homeroom' | 'subject'
+        subType: 'homeroom',
         school: '',
         className: '',
         teacherName: '',
         daysCount: 1,
         hasHomeroomAllowance: true,
         periodsCount: 0,
-        fundingType: 'public', // 'public' | 'self'
+        fundingType: 'public',
         leaveReason: '',
         scheduleImage: '',
         scheduleNotesHtml: '',
@@ -870,8 +795,8 @@ function doPost(e) {
         hideScheduleImage: false,
         hideCampusMap: false
       },
-      records: {}, // { 'YYYY-MM-DD': [ recordObj, ... ] }
-      yearlyRates: {}, // { '2026': { hourlyRate: 405, homeroomMonthly: 4000, monthlyDailyRates: { '2026-01': 1553 } } }
+      records: {},
+      yearlyRates: {},
       schools: [],
       teachers: []
     };
@@ -1195,12 +1120,8 @@ function doPost(e) {
     function setWsSubType(type) {
       const rec = getActiveRecord();
       rec.subType = type;
-      if (type === 'homeroom' && (!rec.daysCount || rec.daysCount === 0)) {
-        rec.daysCount = 1;
-      }
-      if (type === 'subject' && (!rec.periodsCount || rec.periodsCount === 0)) {
-        rec.periodsCount = 1;
-      }
+      if (type === 'homeroom' && (!rec.daysCount || rec.daysCount === 0)) rec.daysCount = 1;
+      if (type === 'subject' && (!rec.periodsCount || rec.periodsCount === 0)) rec.periodsCount = 1;
       saveHubToLocal();
       renderWorkspace();
     }
@@ -1226,15 +1147,9 @@ function doPost(e) {
       let source = null;
       for (const d of dates) {
         const found = (hubState.records[d] || []).find((r) => r.id !== getActiveRecord().id && hasMeaningfulRecordData(r));
-        if (found) {
-          source = found;
-          break;
-        }
+        if (found) { source = found; break; }
       }
-      if (!source) {
-        showToast('找不到先前的代課紀錄可複製');
-        return;
-      }
+      if (!source) { showToast('找不到先前的代課紀錄可複製'); return; }
       const curr = getActiveRecord();
       curr.subType = source.subType;
       curr.school = source.school;
@@ -1250,9 +1165,7 @@ function doPost(e) {
       curr.periods = (source.periods || []).map((p) => ({
         ...p,
         id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        tasksHtml: '',
-        links: '',
-        images: []
+        tasksHtml: '', links: '', images: []
       }));
       curr.seatingGroups = JSON.parse(JSON.stringify(source.seatingGroups || []));
       saveHubToLocal();
@@ -1267,26 +1180,16 @@ function doPost(e) {
       const hints = [];
       const schName = (rec.school || '').trim();
       const tchName = (rec.teacherName || '').trim();
-
       if (schName) {
         const matchedSch = (hubState.schools || []).find((s) => s.name && s.name.includes(schName));
-        if (matchedSch) {
-          hints.push(`🏫 <b>${escapeHtml(matchedSch.name)}</b>｜聯絡：${escapeHtml(matchedSch.contact || '未填')}｜備註：${escapeHtml(matchedSch.note || '無')}`);
-        }
+        if (matchedSch) hints.push(`🏫 <b>${escapeHtml(matchedSch.name)}</b>｜聯絡：${escapeHtml(matchedSch.contact || '未填')}｜備註：${escapeHtml(matchedSch.note || '無')}`);
       }
       if (tchName) {
         const matchedTch = (hubState.teachers || []).find((t) => t.name && t.name.includes(tchName));
-        if (matchedTch) {
-          hints.push(`👩‍🏫 <b>${escapeHtml(matchedTch.name)}</b>（${escapeHtml(matchedTch.schoolClass || '')}）｜習慣提醒：${escapeHtml(matchedTch.habit || '無')}`);
-        }
+        if (matchedTch) hints.push(`👩‍🏫 <b>${escapeHtml(matchedTch.name)}</b>（${escapeHtml(matchedTch.schoolClass || '')}）｜習慣提醒：${escapeHtml(matchedTch.habit || '無')}`);
       }
-
-      if (hints.length > 0) {
-        box.innerHTML = hints.join('<br/>');
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
+      if (hints.length > 0) { box.innerHTML = hints.join('<br/>'); box.classList.remove('hidden'); }
+      else { box.classList.add('hidden'); }
     }
 
     function renderWorkspace() {
@@ -1341,27 +1244,14 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 6. 課表圖片、學校平面圖、常用片語與富文本選區字級/換色工具
+    // 6. 課表圖片、學校平面圖、常用片語與富文本選區工具
     // =========================================================================
     let scheduleImageZoomPct = 100;
     let isScheduleImageCollapsed = false;
 
-    function toggleScheduleImageCollapse() {
-      isScheduleImageCollapsed = !isScheduleImageCollapsed;
-      syncScheduleImageUI();
-    }
-
-    function changeScheduleImageZoom(delta) {
-      if (isScheduleImageCollapsed) isScheduleImageCollapsed = false;
-      scheduleImageZoomPct = Math.max(50, Math.min(250, scheduleImageZoomPct + delta));
-      syncScheduleImageUI();
-    }
-
-    function resetScheduleImageZoom() {
-      if (isScheduleImageCollapsed) isScheduleImageCollapsed = false;
-      scheduleImageZoomPct = 100;
-      syncScheduleImageUI();
-    }
+    function toggleScheduleImageCollapse() { isScheduleImageCollapsed = !isScheduleImageCollapsed; syncScheduleImageUI(); }
+    function changeScheduleImageZoom(delta) { if (isScheduleImageCollapsed) isScheduleImageCollapsed = false; scheduleImageZoomPct = Math.max(50, Math.min(250, scheduleImageZoomPct + delta)); syncScheduleImageUI(); }
+    function resetScheduleImageZoom() { if (isScheduleImageCollapsed) isScheduleImageCollapsed = false; scheduleImageZoomPct = 100; syncScheduleImageUI(); }
 
     function syncScheduleImageUI() {
       const rec = getActiveRecord();
@@ -1369,7 +1259,6 @@ function doPost(e) {
       const img = document.getElementById('schedule-image-el');
       const btnCol = document.getElementById('btn-toggle-sched-collapse');
       const ids = ['btn-toggle-sched-collapse', 'btn-zoom-out-sched', 'btn-zoom-reset-sched', 'btn-zoom-in-sched', 'btn-rot-sched', 'btn-del-sched'];
-
       if (rec.scheduleImage) {
         img.src = rec.scheduleImage;
         img.style.width = scheduleImageZoomPct + '%';
@@ -1385,36 +1274,21 @@ function doPost(e) {
     }
 
     function handleScheduleImageUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       compressImageFile(file, 1300, (dataUrl) => {
         getActiveRecord().scheduleImage = dataUrl;
-        scheduleImageZoomPct = 100;
-        isScheduleImageCollapsed = false;
-        saveHubToLocal();
-        syncScheduleImageUI();
-        renderPreview();
+        scheduleImageZoomPct = 100; isScheduleImageCollapsed = false;
+        saveHubToLocal(); syncScheduleImageUI(); renderPreview();
       });
       event.target.value = '';
     }
 
     function rotateScheduleImage() {
-      const rec = getActiveRecord();
-      if (!rec.scheduleImage) return;
-      rotateDataUrl90(rec.scheduleImage, (rot) => {
-        rec.scheduleImage = rot;
-        saveHubToLocal();
-        syncScheduleImageUI();
-        renderPreview();
-      });
+      const rec = getActiveRecord(); if (!rec.scheduleImage) return;
+      rotateDataUrl90(rec.scheduleImage, (rot) => { rec.scheduleImage = rot; saveHubToLocal(); syncScheduleImageUI(); renderPreview(); });
     }
 
-    function removeScheduleImage() {
-      getActiveRecord().scheduleImage = '';
-      saveHubToLocal();
-      syncScheduleImageUI();
-      renderPreview();
-    }
+    function removeScheduleImage() { getActiveRecord().scheduleImage = ''; saveHubToLocal(); syncScheduleImageUI(); renderPreview(); }
 
     function syncCampusMapUI() {
       const rec = getActiveRecord();
@@ -1424,52 +1298,30 @@ function doPost(e) {
       const btnDel = document.getElementById('btn-del-map');
       if (rec.campusMapImage) {
         img.src = rec.campusMapImage;
-        prev.classList.remove('hidden');
-        btnRot.classList.remove('hidden');
-        btnDel.classList.remove('hidden');
+        prev.classList.remove('hidden'); btnRot.classList.remove('hidden'); btnDel.classList.remove('hidden');
       } else {
         img.src = '';
-        prev.classList.add('hidden');
-        btnRot.classList.add('hidden');
-        btnDel.classList.add('hidden');
+        prev.classList.add('hidden'); btnRot.classList.add('hidden'); btnDel.classList.add('hidden');
       }
     }
 
     function handleCampusMapUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       compressImageFile(file, 1200, (dataUrl) => {
         getActiveRecord().campusMapImage = dataUrl;
-        saveHubToLocal();
-        syncCampusMapUI();
-        renderPreview();
+        saveHubToLocal(); syncCampusMapUI(); renderPreview();
       });
       event.target.value = '';
     }
 
     function rotateCampusMap() {
-      const rec = getActiveRecord();
-      if (!rec.campusMapImage) return;
-      rotateDataUrl90(rec.campusMapImage, (rot) => {
-        rec.campusMapImage = rot;
-        saveHubToLocal();
-        syncCampusMapUI();
-        renderPreview();
-      });
+      const rec = getActiveRecord(); if (!rec.campusMapImage) return;
+      rotateDataUrl90(rec.campusMapImage, (rot) => { rec.campusMapImage = rot; saveHubToLocal(); syncCampusMapUI(); renderPreview(); });
     }
 
-    function removeCampusMap() {
-      getActiveRecord().campusMapImage = '';
-      saveHubToLocal();
-      syncCampusMapUI();
-      renderPreview();
-    }
+    function removeCampusMap() { getActiveRecord().campusMapImage = ''; saveHubToLocal(); syncCampusMapUI(); renderPreview(); }
 
-    function savePhrasesToLocal() {
-      try {
-        localStorage.setItem(PHRASES_STORAGE_KEY, JSON.stringify(customQuickPhrases));
-      } catch (e) {}
-    }
+    function savePhrasesToLocal() { try { localStorage.setItem(PHRASES_STORAGE_KEY, JSON.stringify(customQuickPhrases)); } catch (e) {} }
 
     function renderQuickPhrases() {
       const container = document.getElementById('quick-phrases-container');
@@ -1477,32 +1329,21 @@ function doPost(e) {
       if (!container) return;
       container.innerHTML = '';
       if (countLabel) countLabel.textContent = `${customQuickPhrases.length}/15`;
-
       customQuickPhrases.forEach((phrase, idx) => {
         const chip = document.createElement('div');
         chip.className = 'inline-flex items-center rounded-lg border border-slate-300 bg-white overflow-hidden shadow-2xs';
-
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-900';
         btn.textContent = phrase;
-        btn.onmousedown = (e) => {
-          e.preventDefault();
-          insertPhraseToFocused(phrase);
-        };
+        btn.onmousedown = (e) => { e.preventDefault(); insertPhraseToFocused(phrase); };
         chip.appendChild(btn);
-
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'px-1.5 py-1 text-[11px] font-bold text-slate-400 hover:text-red-600 hover:bg-red-50 border-l border-slate-200';
         del.textContent = '×';
-        del.onclick = () => {
-          customQuickPhrases.splice(idx, 1);
-          savePhrasesToLocal();
-          renderQuickPhrases();
-        };
+        del.onclick = () => { customQuickPhrases.splice(idx, 1); savePhrasesToLocal(); renderQuickPhrases(); };
         chip.appendChild(del);
-
         container.appendChild(chip);
       });
     }
@@ -1511,15 +1352,8 @@ function doPost(e) {
       const input = document.getElementById('new-phrase-input');
       const val = (input.value || '').trim();
       if (!val) return;
-      if (customQuickPhrases.length >= 15) {
-        showToast('常用片語最多 15 個');
-        return;
-      }
-      if (!customQuickPhrases.includes(val)) {
-        customQuickPhrases.push(val);
-        savePhrasesToLocal();
-        renderQuickPhrases();
-      }
+      if (customQuickPhrases.length >= 15) { showToast('常用片語最多 15 個'); return; }
+      if (!customQuickPhrases.includes(val)) { customQuickPhrases.push(val); savePhrasesToLocal(); renderQuickPhrases(); }
       input.value = '';
     }
 
@@ -1528,13 +1362,8 @@ function doPost(e) {
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
         const container = range.commonAncestorContainer;
-        const editor = container.nodeType === 1
-          ? container.closest('.rich-editor')
-          : container.parentElement?.closest('.rich-editor');
-        if (editor) {
-          lastFocusedRichEditor = editor;
-          savedSelectionRange = range.cloneRange();
-        }
+        const editor = container.nodeType === 1 ? container.closest('.rich-editor') : container.parentElement?.closest('.rich-editor');
+        if (editor) { lastFocusedRichEditor = editor; savedSelectionRange = range.cloneRange(); }
       }
     }
 
@@ -1542,19 +1371,14 @@ function doPost(e) {
       if (!lastFocusedRichEditor || !document.body.contains(lastFocusedRichEditor)) return false;
       lastFocusedRichEditor.focus();
       if (savedSelectionRange) {
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(savedSelectionRange);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedSelectionRange);
         return true;
       }
       return false;
     }
 
     function applyRichFormat(command, value = null) {
-      if (!lastFocusedRichEditor || !document.body.contains(lastFocusedRichEditor)) {
-        showToast('請先點選要編輯的文字框');
-        return;
-      }
+      if (!lastFocusedRichEditor || !document.body.contains(lastFocusedRichEditor)) { showToast('請先點選要編輯的文字框'); return; }
       restoreEditorSelection();
       document.execCommand('styleWithCSS', false, true);
       document.execCommand(command, false, value);
@@ -1563,23 +1387,14 @@ function doPost(e) {
     }
 
     function applyRichFontSize(pxSize) {
-      if (!lastFocusedRichEditor || !document.body.contains(lastFocusedRichEditor)) {
-        showToast('請先點選或反白要調整字體大小的文字');
-        return;
-      }
+      if (!lastFocusedRichEditor || !document.body.contains(lastFocusedRichEditor)) { showToast('請先點選或反白要調整字體大小的文字'); return; }
       restoreEditorSelection();
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0 && !sel.isCollapsed && lastFocusedRichEditor.contains(sel.anchorNode)) {
         const range = sel.getRangeAt(0);
         const span = document.createElement('span');
         span.style.fontSize = pxSize;
-        try {
-          range.surroundContents(span);
-        } catch (e) {
-          const frag = range.extractContents();
-          span.appendChild(frag);
-          range.insertNode(span);
-        }
+        try { range.surroundContents(span); } catch (e) { const frag = range.extractContents(); span.appendChild(frag); range.insertNode(span); }
         sel.removeAllRanges();
         const newRange = document.createRange();
         newRange.selectNodeContents(span);
@@ -1593,9 +1408,7 @@ function doPost(e) {
 
     function insertPhraseToFocused(phrase) {
       let targetEl = lastFocusedRichEditor;
-      if (!targetEl || !document.body.contains(targetEl)) {
-        targetEl = document.querySelector('.rich-editor[data-period-task]');
-      }
+      if (!targetEl || !document.body.contains(targetEl)) targetEl = document.querySelector('.rich-editor[data-period-task]');
       if (!targetEl) return;
       targetEl.focus();
       const sel = window.getSelection();
@@ -1609,82 +1422,54 @@ function doPost(e) {
         sel.removeAllRanges();
         sel.addRange(range);
       } else {
-        const prefix = targetEl.innerHTML.trim() ? '<br/>• ' : '• ';
-        targetEl.innerHTML += prefix + escapeHtml(phrase);
+        targetEl.innerHTML += (targetEl.innerHTML.trim() ? '<br/>• ' : '• ') + escapeHtml(phrase);
       }
       saveEditorSelection();
       targetEl.dispatchEvent(new Event('input'));
     }
 
     // =========================================================================
-    // 7. 課表節次編輯器（早自習、午餐、午休免選科目）
+    // 7. 課表節次編輯器
     // =========================================================================
     function renderPeriodsEditor() {
       const rec = getActiveRecord();
       const container = document.getElementById('periods-list');
       if (!container) return;
       container.innerHTML = '';
-
       const isHomeroom = rec.subType !== 'subject';
 
       rec.periods.forEach((p, idx) => {
         const card = document.createElement('div');
         card.className = 'rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2';
-
         const isNonTeaching = NO_SUBJECT_SLOTS.includes((p.timeSlot || '').trim());
         let selVal = p.subjectSelect !== undefined ? p.subjectSelect : '';
-        if (selVal === '' && p.subject) {
-          selVal = COMMON_SUBJECTS.includes(p.subject) ? p.subject : '其他';
-        }
+        if (selVal === '' && p.subject) selVal = COMMON_SUBJECTS.includes(p.subject) ? p.subject : '其他';
         const showCustom = selVal === '其他';
 
         let middleHtml = '';
         if (isNonTeaching) {
           middleHtml = `<div class="col-span-5 sm:col-span-7 text-xs font-bold text-slate-400 px-2">（非授課時段，無須選擇科目）</div>`;
         } else if (isHomeroom) {
-          const opts = [
-            `<option value="">-- 選擇科目 --</option>`,
-            ...COMMON_SUBJECTS.map((s) => `<option value="${s}" ${selVal === s ? 'selected' : ''}>${s}</option>`),
-            `<option value="其他" ${selVal === '其他' ? 'selected' : ''}>其他（自行填入）</option>`
-          ].join('');
+          const opts = [`<option value="">-- 選擇科目 --</option>`, ...COMMON_SUBJECTS.map((s) => `<option value="${s}" ${selVal === s ? 'selected' : ''}>${s}</option>`), `<option value="其他" ${selVal === '其他' ? 'selected' : ''}>其他（自行填入）</option>`].join('');
           middleHtml = `
             <div class="col-span-5 sm:col-span-7 flex flex-wrap sm:flex-nowrap gap-1.5">
-              <select onchange="handlePeriodSubjectSelect(${idx}, this.value)"
-                class="${showCustom ? 'w-full sm:w-2/5' : 'w-full'} text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1.5">
-                ${opts}
-              </select>
-              ${showCustom ? `
-                <input type="text" value="${escapeAttr(p.subject)}" placeholder="自行填入科目"
-                  oninput="updatePeriodField(${idx}, 'subject', this.value)"
-                  class="w-full sm:w-3/5 text-xs sm:text-sm font-semibold bg-white border border-blue-300 rounded-lg px-2.5 py-1.5" />
-              ` : ''}
-            </div>
-          `;
+              <select onchange="handlePeriodSubjectSelect(${idx}, this.value)" class="${showCustom ? 'w-full sm:w-2/5' : 'w-full'} text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1.5">${opts}</select>
+              ${showCustom ? `<input type="text" value="${escapeAttr(p.subject)}" placeholder="自行填入科目" oninput="updatePeriodField(${idx}, 'subject', this.value)" class="w-full sm:w-3/5 text-xs sm:text-sm font-semibold bg-white border border-blue-300 rounded-lg px-2.5 py-1.5" />` : ''}
+            </div>`;
         } else {
-          middleHtml = `
-            <div class="col-span-5 sm:col-span-7">
-              <input type="text" value="${escapeAttr(p.subject)}" placeholder="輸入上課班級與教室（例：301 班 / 自然教室）"
-                oninput="updatePeriodField(${idx}, 'subject', this.value)"
-                class="w-full text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-          `;
+          middleHtml = `<div class="col-span-5 sm:col-span-7"><input type="text" value="${escapeAttr(p.subject)}" placeholder="輸入上課班級與教室（例：301 班 / 自然教室）" oninput="updatePeriodField(${idx}, 'subject', this.value)" class="w-full text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>`;
         }
 
         const topRow = document.createElement('div');
         topRow.className = 'grid grid-cols-12 gap-2 items-center';
         topRow.innerHTML = `
-          <div class="col-span-4 sm:col-span-3">
-            <input type="text" value="${escapeAttr(p.timeSlot)}" placeholder="時段"
-              oninput="updatePeriodTimeSlot(${idx}, this.value)"
-              class="w-full text-xs sm:text-sm font-bold bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
-          </div>
+          <div class="col-span-4 sm:col-span-3"><input type="text" value="${escapeAttr(p.timeSlot)}" placeholder="時段" oninput="updatePeriodTimeSlot(${idx}, this.value)" class="w-full text-xs sm:text-sm font-bold bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-center" /></div>
           ${middleHtml}
           <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1">
             <button type="button" onclick="movePeriod(${idx}, -1)" class="px-2 py-1 text-xs rounded bg-white border border-slate-300 hover:bg-slate-100">↑</button>
             <button type="button" onclick="movePeriod(${idx}, 1)" class="px-2 py-1 text-xs rounded bg-white border border-slate-300 hover:bg-slate-100">↓</button>
             <button type="button" onclick="deletePeriod(${idx})" class="px-2 py-1 text-xs rounded bg-white border border-red-200 text-red-600 hover:bg-red-50">×</button>
-          </div>
-        `;
+          </div>`;
         card.appendChild(topRow);
 
         const taskEditor = document.createElement('div');
@@ -1702,14 +1487,11 @@ function doPost(e) {
         const attachRow = document.createElement('div');
         attachRow.className = 'flex flex-wrap items-center gap-2';
         attachRow.innerHTML = `
-          <input type="text" value="${escapeAttr(p.links || '')}" placeholder="選填：教學連結 / 影片網址"
-            oninput="updatePeriodField(${idx}, 'links', this.value)"
-            class="flex-1 min-w-[180px] text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          <input type="text" value="${escapeAttr(p.links || '')}" placeholder="選填：教學連結 / 影片網址" oninput="updatePeriodField(${idx}, 'links', this.value)" class="flex-1 min-w-[180px] text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
           <label class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-blue-800 border border-blue-300 cursor-pointer shrink-0">
             ＋ 附教材圖 (${(p.images || []).length})
             <input type="file" accept="image/*" multiple class="hidden" onchange="handlePeriodImagesUpload(event, ${idx})" />
-          </label>
-        `;
+          </label>`;
         card.appendChild(attachRow);
 
         if (p.images && p.images.length > 0) {
@@ -1719,228 +1501,77 @@ function doPost(e) {
             const item = document.createElement('div');
             item.className = 'bg-white border border-slate-200 rounded-lg p-2 space-y-1.5';
             item.innerHTML = `
-              <div class="bg-slate-100 rounded flex items-center justify-center h-24 overflow-hidden">
-                <img src="${imgObj.dataUrl}" class="max-h-full max-w-full object-contain" />
-              </div>
-              <input type="text" value="${escapeAttr(imgObj.caption || '')}" placeholder="圖片說明（選填）"
-                oninput="updatePeriodImageCaption(${idx}, ${imgIdx}, this.value)"
-                class="w-full text-xs border border-slate-300 rounded px-2 py-1" />
+              <div class="bg-slate-100 rounded flex items-center justify-center h-24 overflow-hidden"><img src="${imgObj.dataUrl}" class="max-h-full max-w-full object-contain" /></div>
+              <input type="text" value="${escapeAttr(imgObj.caption || '')}" placeholder="圖片說明（選填）" oninput="updatePeriodImageCaption(${idx}, ${imgIdx}, this.value)" class="w-full text-xs border border-slate-300 rounded px-2 py-1" />
               <div class="flex justify-end gap-1">
                 <button type="button" onclick="rotatePeriodImage(${idx}, ${imgIdx})" class="px-2 py-0.5 text-[11px] font-bold rounded bg-slate-100">旋轉90°</button>
                 <button type="button" onclick="removePeriodImage(${idx}, ${imgIdx})" class="px-2 py-0.5 text-[11px] font-bold rounded bg-red-50 text-red-600">移除</button>
-              </div>
-            `;
+              </div>`;
             imgGrid.appendChild(item);
           });
           card.appendChild(imgGrid);
         }
-
         container.appendChild(card);
       });
     }
 
     function updatePeriodTimeSlot(idx, val) {
-      const p = getActiveRecord().periods[idx];
-      if (!p) return;
+      const p = getActiveRecord().periods[idx]; if (!p) return;
       const wasNon = NO_SUBJECT_SLOTS.includes((p.timeSlot || '').trim());
       p.timeSlot = val;
       const isNon = NO_SUBJECT_SLOTS.includes(val.trim());
-      saveHubToLocal();
-      if (wasNon !== isNon) renderPeriodsEditor();
-      renderPreview();
+      saveHubToLocal(); if (wasNon !== isNon) renderPeriodsEditor(); renderPreview();
     }
 
     function handlePeriodSubjectSelect(idx, val) {
-      const p = getActiveRecord().periods[idx];
-      if (!p) return;
+      const p = getActiveRecord().periods[idx]; if (!p) return;
       p.subjectSelect = val;
-      if (val === '其他') {
-        if (COMMON_SUBJECTS.includes(p.subject)) p.subject = '';
-      } else {
-        p.subject = val;
-      }
-      saveHubToLocal();
-      renderPeriodsEditor();
-      renderPreview();
+      if (val === '其他') { if (COMMON_SUBJECTS.includes(p.subject)) p.subject = ''; } else { p.subject = val; }
+      saveHubToLocal(); renderPeriodsEditor(); renderPreview();
     }
 
-    function updatePeriodField(idx, key, val) {
-      const p = getActiveRecord().periods[idx];
-      if (!p) return;
-      p[key] = val;
-      saveHubToLocal();
-      renderPreview();
-    }
-
-    function addPeriodRow() {
-      getActiveRecord().periods.push({
-        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timeSlot: '第八節',
-        subject: '',
-        subjectSelect: '',
-        tasksHtml: '',
-        links: '',
-        images: []
-      });
-      saveHubToLocal();
-      renderPeriodsEditor();
-      renderPreview();
-    }
-
-    function deletePeriod(idx) {
-      const list = getActiveRecord().periods;
-      if (list.length <= 1) return;
-      list.splice(idx, 1);
-      saveHubToLocal();
-      renderPeriodsEditor();
-      renderPreview();
-    }
-
-    function movePeriod(idx, dir) {
-      const list = getActiveRecord().periods;
-      const target = idx + dir;
-      if (target < 0 || target >= list.length) return;
-      [list[idx], list[target]] = [list[target], list[idx]];
-      saveHubToLocal();
-      renderPeriodsEditor();
-      renderPreview();
-    }
-
+    function updatePeriodField(idx, key, val) { const p = getActiveRecord().periods[idx]; if (!p) return; p[key] = val; saveHubToLocal(); renderPreview(); }
+    function addPeriodRow() { getActiveRecord().periods.push({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), timeSlot: '第八節', subject: '', subjectSelect: '', tasksHtml: '', links: '', images: [] }); saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
+    function deletePeriod(idx) { const list = getActiveRecord().periods; if (list.length <= 1) return; list.splice(idx, 1); saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
+    function movePeriod(idx, dir) { const list = getActiveRecord().periods; const t = idx + dir; if (t < 0 || t >= list.length) return; [list[idx], list[t]] = [list[t], list[idx]]; saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
     function handlePeriodImagesUpload(event, pIdx) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      const p = getActiveRecord().periods[pIdx];
-      let done = 0;
-      files.forEach((f) => {
-        compressImageFile(f, 950, (dataUrl) => {
-          p.images.push({ id: 'pi_' + Date.now(), dataUrl, caption: '' });
-          if (++done === files.length) {
-            saveHubToLocal();
-            renderPeriodsEditor();
-            renderPreview();
-          }
-        });
-      });
+      const files = Array.from(event.target.files || []); if (!files.length) return;
+      const p = getActiveRecord().periods[pIdx]; let done = 0;
+      files.forEach((f) => compressImageFile(f, 950, (dataUrl) => { p.images.push({ id: 'pi_' + Date.now(), dataUrl, caption: '' }); if (++done === files.length) { saveHubToLocal(); renderPeriodsEditor(); renderPreview(); } }));
       event.target.value = '';
     }
-
-    function updatePeriodImageCaption(pIdx, imgIdx, val) {
-      getActiveRecord().periods[pIdx].images[imgIdx].caption = val;
-      saveHubToLocal();
-      renderPreview();
-    }
-
-    function rotatePeriodImage(pIdx, imgIdx) {
-      const imgObj = getActiveRecord().periods[pIdx].images[imgIdx];
-      rotateDataUrl90(imgObj.dataUrl, (rot) => {
-        imgObj.dataUrl = rot;
-        saveHubToLocal();
-        renderPeriodsEditor();
-        renderPreview();
-      });
-    }
-
-    function removePeriodImage(pIdx, imgIdx) {
-      getActiveRecord().periods[pIdx].images.splice(imgIdx, 1);
-      saveHubToLocal();
-      renderPeriodsEditor();
-      renderPreview();
-    }
+    function updatePeriodImageCaption(pIdx, imgIdx, val) { getActiveRecord().periods[pIdx].images[imgIdx].caption = val; saveHubToLocal(); renderPreview(); }
+    function rotatePeriodImage(pIdx, imgIdx) { const o = getActiveRecord().periods[pIdx].images[imgIdx]; rotateDataUrl90(o.dataUrl, (r) => { o.dataUrl = r; saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }); }
+    function removePeriodImage(pIdx, imgIdx) { getActiveRecord().periods[pIdx].images.splice(imgIdx, 1); saveHubToLocal(); renderPeriodsEditor(); renderPreview(); }
 
     // =========================================================================
-    // 8. 當日學校活動與班級座位表編輯器（含預設標記＋綠/灰自填記憶與刪除＋講台倒轉）
+    // 8. 活動與座位表編輯器
     // =========================================================================
-    function addActivityBlock() {
-      getActiveRecord().activities.push({
-        id: 'act_' + Date.now(),
-        title: '當日學校活動',
-        descriptionHtml: '',
-        images: []
-      });
-      saveHubToLocal();
-      renderActivitiesEditor();
-      renderPreview();
-    }
-
-    function deleteActivityBlock(idx) {
-      getActiveRecord().activities.splice(idx, 1);
-      saveHubToLocal();
-      renderActivitiesEditor();
-      renderPreview();
-    }
-
-    function updateActivityField(idx, key, val) {
-      getActiveRecord().activities[idx][key] = val;
-      saveHubToLocal();
-      renderPreview();
-    }
-
+    function addActivityBlock() { getActiveRecord().activities.push({ id: 'act_' + Date.now(), title: '當日學校活動', descriptionHtml: '', images: [] }); saveHubToLocal(); renderActivitiesEditor(); renderPreview(); }
+    function deleteActivityBlock(idx) { getActiveRecord().activities.splice(idx, 1); saveHubToLocal(); renderActivitiesEditor(); renderPreview(); }
+    function updateActivityField(idx, key, val) { getActiveRecord().activities[idx][key] = val; saveHubToLocal(); renderPreview(); }
     function handleActivityImagesUpload(event, actIdx) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      const act = getActiveRecord().activities[actIdx];
-      let done = 0;
-      files.forEach((f) => {
-        compressImageFile(f, 1000, (dataUrl) => {
-          act.images.push({ id: 'ai_' + Date.now(), dataUrl, caption: '' });
-          if (++done === files.length) {
-            saveHubToLocal();
-            renderActivitiesEditor();
-            renderPreview();
-          }
-        });
-      });
+      const files = Array.from(event.target.files || []); if (!files.length) return;
+      const act = getActiveRecord().activities[actIdx]; let done = 0;
+      files.forEach((f) => compressImageFile(f, 1000, (dataUrl) => { act.images.push({ id: 'ai_' + Date.now(), dataUrl, caption: '' }); if (++done === files.length) { saveHubToLocal(); renderActivitiesEditor(); renderPreview(); } }));
       event.target.value = '';
     }
-
     function renderActivitiesEditor() {
-      const rec = getActiveRecord();
-      const container = document.getElementById('activities-list');
-      if (!container) return;
+      const rec = getActiveRecord(); const container = document.getElementById('activities-list'); if (!container) return;
       container.innerHTML = '';
-
-      if (!rec.activities || rec.activities.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">目前未新增當日學校活動</div>`;
-        return;
-      }
-
+      if (!rec.activities || rec.activities.length === 0) { container.innerHTML = `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">目前未新增當日學校活動</div>`; return; }
       rec.activities.forEach((act, idx) => {
-        const card = document.createElement('div');
-        card.className = 'rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-2';
-        card.innerHTML = `
-          <div class="flex items-center gap-2">
-            <input type="text" value="${escapeAttr(act.title || '')}" placeholder="活動標題"
-              oninput="updateActivityField(${idx}, 'title', this.value)"
-              class="flex-1 text-xs sm:text-sm font-extrabold bg-white border border-amber-300 rounded-lg px-2.5 py-1.5" />
-            <label class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-amber-300 text-amber-800 cursor-pointer">
-              ＋ 附圖 (${(act.images || []).length})
-              <input type="file" accept="image/*" multiple class="hidden" onchange="handleActivityImagesUpload(event, ${idx})" />
-            </label>
-            <button type="button" onclick="deleteActivityBlock(${idx})" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200">刪除</button>
-          </div>
-        `;
-        const ed = document.createElement('div');
-        ed.contentEditable = 'true';
-        ed.setAttribute('data-placeholder', '輸入活動集合時間、地點與注意事項');
-        ed.innerHTML = act.descriptionHtml || '';
+        const card = document.createElement('div'); card.className = 'rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-2';
+        card.innerHTML = `<div class="flex items-center gap-2"><input type="text" value="${escapeAttr(act.title || '')}" placeholder="活動標題" oninput="updateActivityField(${idx}, 'title', this.value)" class="flex-1 text-xs sm:text-sm font-extrabold bg-white border border-amber-300 rounded-lg px-2.5 py-1.5" /><label class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-amber-300 text-amber-800 cursor-pointer">＋ 附圖 (${(act.images || []).length})<input type="file" accept="image/*" multiple class="hidden" onchange="handleActivityImagesUpload(event, ${idx})" /></label><button type="button" onclick="deleteActivityBlock(${idx})" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200">刪除</button></div>`;
+        const ed = document.createElement('div'); ed.contentEditable = 'true'; ed.setAttribute('data-placeholder', '輸入活動集合時間、地點與注意事項'); ed.innerHTML = act.descriptionHtml || '';
         ed.className = 'rich-editor w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3 py-2';
-        ed.onfocus = () => { lastFocusedRichEditor = ed; };
-        ed.onmouseup = saveEditorSelection;
-        ed.onkeyup = saveEditorSelection;
-        ed.oninput = () => updateActivityField(idx, 'descriptionHtml', ed.innerHTML);
+        ed.onfocus = () => { lastFocusedRichEditor = ed; }; ed.onmouseup = saveEditorSelection; ed.onkeyup = saveEditorSelection; ed.oninput = () => updateActivityField(idx, 'descriptionHtml', ed.innerHTML);
         card.appendChild(ed);
-
         if (act.images && act.images.length > 0) {
-          const grid = document.createElement('div');
-          grid.className = 'grid grid-cols-2 gap-2';
+          const grid = document.createElement('div'); grid.className = 'grid grid-cols-2 gap-2';
           act.images.forEach((im, iIdx) => {
-            const box = document.createElement('div');
-            box.className = 'bg-white border border-slate-200 rounded-lg p-1.5 text-center space-y-1';
-            box.innerHTML = `
-              <img src="${im.dataUrl}" class="max-h-24 mx-auto object-contain" />
-              <button type="button" onclick="getActiveRecord().activities[${idx}].images.splice(${iIdx},1); saveHubToLocal(); renderActivitiesEditor(); renderPreview();"
-                class="text-[11px] text-red-600 font-bold">移除</button>
-            `;
+            const box = document.createElement('div'); box.className = 'bg-white border border-slate-200 rounded-lg p-1.5 text-center space-y-1';
+            box.innerHTML = `<img src="${im.dataUrl}" class="max-h-24 mx-auto object-contain" /><button type="button" onclick="getActiveRecord().activities[${idx}].images.splice(${iIdx},1); saveHubToLocal(); renderActivitiesEditor(); renderPreview();" class="text-[11px] text-red-600 font-bold">移除</button>`;
             grid.appendChild(box);
           });
           card.appendChild(grid);
@@ -1951,238 +1582,73 @@ function doPost(e) {
 
     function addSeatingGroup(mode) {
       const rec = getActiveRecord();
-      const sg = {
-        id: 'sg_' + Date.now(),
-        title: rec.className ? `${rec.className} 座位表` : '班級座位表',
-        mode,
-        podiumPos: 'top',
-        cols: 6,
-        rows: 5,
-        rawRoster: '',
-        rosterList: [],
-        seats: mode === 'grid'
-          ? Array.from({ length: 30 }, () => ({ num: '', name: '', colorKey: 'none', tagText: '', note: '' }))
-          : [],
-        image: '',
-        note: ''
-      };
-      rec.seatingGroups.unshift(sg);
-      saveHubToLocal();
-      renderSeatingEditor();
-      renderPreview();
+      rec.seatingGroups.unshift({
+        id: 'sg_' + Date.now(), title: rec.className ? `${rec.className} 座位表` : '班級座位表', mode, podiumPos: 'top', cols: 6, rows: 5, rawRoster: '', rosterList: [],
+        seats: mode === 'grid' ? Array.from({ length: 30 }, () => ({ num: '', name: '', colorKey: 'none', tagText: '', note: '' })) : [], image: '', note: ''
+      });
+      saveHubToLocal(); renderSeatingEditor(); renderPreview();
     }
-
     function toggleSeatingPodium(sgIdx, pos) {
-      const sg = getActiveRecord().seatingGroups[sgIdx];
-      if (!sg) return;
-      const oldPos = sg.podiumPos || 'top';
-      if (oldPos !== pos && Array.isArray(sg.seats)) {
-        const total = sg.cols * sg.rows;
-        while (sg.seats.length < total) {
-          sg.seats.push({ num: '', name: '', colorKey: 'none', tagText: '', note: '' });
-        }
+      const sg = getActiveRecord().seatingGroups[sgIdx]; if (!sg) return;
+      if ((sg.podiumPos || 'top') !== pos && Array.isArray(sg.seats)) {
+        const total = sg.cols * sg.rows; while (sg.seats.length < total) sg.seats.push({ num: '', name: '', colorKey: 'none', tagText: '', note: '' });
         sg.seats = sg.seats.slice(0, total).reverse().concat(sg.seats.slice(total));
       }
-      sg.podiumPos = pos;
-      saveHubToLocal();
-      renderSeatingEditor();
-      renderPreview();
+      sg.podiumPos = pos; saveHubToLocal(); renderSeatingEditor(); renderPreview();
     }
-
     function rememberSeatTag(tagText) {
-      const clean = (tagText || '').trim();
-      if (!clean) return;
-      const presets = ['特生留意', '行動不便', '小老師／幹部', '缺交／補寫'];
-      if (presets.includes(clean)) return;
-      if (!savedSeatTags.includes(clean)) {
-        savedSeatTags.unshift(clean);
-        savedSeatTags = savedSeatTags.slice(0, 20);
-        try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (e) {}
-      }
+      const clean = (tagText || '').trim(); if (!clean || ['特生留意', '行動不便', '小老師／幹部', '缺交／補寫'].includes(clean)) return;
+      if (!savedSeatTags.includes(clean)) { savedSeatTags.unshift(clean); savedSeatTags = savedSeatTags.slice(0, 20); try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (e) {} }
     }
-
-    function deleteSavedSeatTag(tagIdx) {
-      savedSeatTags.splice(tagIdx, 1);
-      try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (e) {}
-      renderSeatingEditor();
-    }
-
+    function deleteSavedSeatTag(tagIdx) { savedSeatTags.splice(tagIdx, 1); try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (e) {} renderSeatingEditor(); }
     function cycleSeatColor(sgIdx, sIdx) {
       const seat = getActiveRecord().seatingGroups[sgIdx].seats[sIdx];
-      const curIdx = SEAT_COLOR_OPTIONS.findIndex((c) => c.key === (seat.colorKey || 'none'));
-      const next = SEAT_COLOR_OPTIONS[(curIdx + 1) % SEAT_COLOR_OPTIONS.length];
-      seat.colorKey = next.key;
-      seat.tagText = next.defaultText;
-      saveHubToLocal();
-      renderSeatingEditor();
-      renderPreview();
+      const next = SEAT_COLOR_OPTIONS[(SEAT_COLOR_OPTIONS.findIndex((c) => c.key === (seat.colorKey || 'none')) + 1) % SEAT_COLOR_OPTIONS.length];
+      seat.colorKey = next.key; seat.tagText = next.defaultText; saveHubToLocal(); renderSeatingEditor(); renderPreview();
     }
-
     function setSeatColor(sgIdx, sIdx, colorKey) {
       const seat = getActiveRecord().seatingGroups[sgIdx].seats[sIdx];
       const found = SEAT_COLOR_OPTIONS.find((c) => c.key === colorKey) || SEAT_COLOR_OPTIONS[0];
-      seat.colorKey = found.key;
-      if (found.defaultText) {
-        seat.tagText = found.defaultText;
-      } else if (found.key === 'none') {
-        seat.tagText = '';
-      }
-      saveHubToLocal();
-      renderSeatingEditor();
-      renderPreview();
+      seat.colorKey = found.key; if (found.defaultText) seat.tagText = found.defaultText; else if (found.key === 'none') seat.tagText = '';
+      saveHubToLocal(); renderSeatingEditor(); renderPreview();
     }
-
     function renderSeatingEditor() {
-      const rec = getActiveRecord();
-      const container = document.getElementById('seating-groups-list');
-      if (!container) return;
+      const rec = getActiveRecord(); const container = document.getElementById('seating-groups-list'); if (!container) return;
       container.innerHTML = '';
-
-      if (!rec.seatingGroups || rec.seatingGroups.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">目前未新增座位表</div>`;
-        return;
-      }
-
+      if (!rec.seatingGroups || rec.seatingGroups.length === 0) { container.innerHTML = `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">目前未新增座位表</div>`; return; }
       rec.seatingGroups.forEach((sg, sgIdx) => {
-        const card = document.createElement('div');
-        card.className = 'rounded-xl border border-emerald-200 bg-emerald-50/20 p-3 space-y-2.5';
-
-        const header = document.createElement('div');
-        header.className = 'flex items-center gap-1.5';
-        header.innerHTML = `
-          <input type="text" value="${escapeAttr(sg.title)}" placeholder="座位表標題"
-            oninput="getActiveRecord().seatingGroups[${sgIdx}].title = this.value; saveHubToLocal(); renderPreview();"
-            class="flex-1 text-xs sm:text-sm font-extrabold bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5" />
-          <button type="button" onclick="getActiveRecord().seatingGroups.splice(${sgIdx},1); saveHubToLocal(); renderSeatingEditor(); renderPreview();"
-            class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200">刪除</button>
-        `;
+        const card = document.createElement('div'); card.className = 'rounded-xl border border-emerald-200 bg-emerald-50/20 p-3 space-y-2.5';
+        const header = document.createElement('div'); header.className = 'flex items-center gap-1.5';
+        header.innerHTML = `<input type="text" value="${escapeAttr(sg.title)}" placeholder="座位表標題" oninput="getActiveRecord().seatingGroups[${sgIdx}].title = this.value; saveHubToLocal(); renderPreview();" class="flex-1 text-xs sm:text-sm font-extrabold bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5" /><button type="button" onclick="getActiveRecord().seatingGroups.splice(${sgIdx},1); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-600 border border-red-200">刪除</button>`;
         card.appendChild(header);
-
         if (sg.mode === 'image') {
-          const box = document.createElement('div');
-          box.className = 'space-y-2';
-          box.innerHTML = `
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" value="${escapeAttr(sg.note || '')}" placeholder="備註（選填）"
-                oninput="getActiveRecord().seatingGroups[${sgIdx}].note = this.value; saveHubToLocal(); renderPreview();"
-                class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-              <label class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white cursor-pointer">
-                選擇座位表圖片
-                <input type="file" accept="image/*" class="hidden" onchange="handleSeatingImg(event, ${sgIdx})" />
-              </label>
-            </div>
-            ${sg.image ? `<img src="${sg.image}" class="max-h-48 mx-auto object-contain rounded border border-slate-200" />` : ''}
-          `;
+          const box = document.createElement('div'); box.className = 'space-y-2';
+          box.innerHTML = `<div class="flex flex-wrap items-center gap-2"><input type="text" value="${escapeAttr(sg.note || '')}" placeholder="備註（選填）" oninput="getActiveRecord().seatingGroups[${sgIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /><label class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white cursor-pointer">選擇座位表圖片<input type="file" accept="image/*" class="hidden" onchange="handleSeatingImg(event, ${sgIdx})" /></label></div>${sg.image ? `<img src="${sg.image}" class="max-h-48 mx-auto object-contain rounded border border-slate-200" />` : ''}`;
           card.appendChild(box);
         } else {
           if (!Array.isArray(sg.rosterList)) sg.rosterList = [];
-          const ctrl = document.createElement('div');
-          ctrl.className = 'space-y-2 text-xs';
-          ctrl.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <label class="font-bold">行：<input type="number" min="1" max="10" value="${sg.cols}"
-                  onchange="getActiveRecord().seatingGroups[${sgIdx}].cols = Math.max(1,Math.min(10,+this.value||6)); saveHubToLocal(); renderSeatingEditor(); renderPreview();"
-                  class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label>
-                <label class="font-bold">排：<input type="number" min="1" max="10" value="${sg.rows}"
-                  onchange="getActiveRecord().seatingGroups[${sgIdx}].rows = Math.max(1,Math.min(10,+this.value||5)); saveHubToLocal(); renderSeatingEditor(); renderPreview();"
-                  class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label>
-                <button type="button" onclick="document.getElementById('hub-roster-${sgIdx}').classList.toggle('hidden')"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">📋 匯入名單 (${sg.rosterList.length}人)</button>
-              </div>
-              <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5">
-                <button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'top')"
-                  class="px-2 py-0.5 rounded text-[11px] font-bold ${(sg.podiumPos||'top')==='top'?'bg-blue-900 text-white':'text-slate-600'}">講台在前(上)</button>
-                <button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'bottom')"
-                  class="px-2 py-0.5 rounded text-[11px] font-bold ${sg.podiumPos==='bottom'?'bg-blue-900 text-white':'text-slate-600'}">講台在後(下)</button>
-              </div>
-            </div>
-            <div id="hub-roster-${sgIdx}" class="${sg.rosterList.length > 0 ? 'hidden' : ''} bg-white p-2 rounded-lg border border-emerald-200 space-y-1.5">
-              <textarea rows="3" placeholder="01 王小明&#10;02 陳小華"
-                oninput="getActiveRecord().seatingGroups[${sgIdx}].rawRoster = this.value; saveHubToLocal();"
-                class="w-full border border-slate-300 rounded p-1.5 text-xs">${escapeHtml(sg.rawRoster || '')}</textarea>
-              <button type="button" onclick="importHubRoster(${sgIdx})" class="px-3 py-1 rounded bg-emerald-700 text-white font-bold">匯入並依序填入</button>
-            </div>
-          `;
+          const ctrl = document.createElement('div'); ctrl.className = 'space-y-2 text-xs';
+          ctrl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><label class="font-bold">行：<input type="number" min="1" max="10" value="${sg.cols}" onchange="getActiveRecord().seatingGroups[${sgIdx}].cols = Math.max(1,Math.min(10,+this.value||6)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><label class="font-bold">排：<input type="number" min="1" max="10" value="${sg.rows}" onchange="getActiveRecord().seatingGroups[${sgIdx}].rows = Math.max(1,Math.min(10,+this.value||5)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><button type="button" onclick="document.getElementById('hub-roster-${sgIdx}').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">📋 匯入名單 (${sg.rosterList.length}人)</button></div><div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5"><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'top')" class="px-2 py-0.5 rounded text-[11px] font-bold ${(sg.podiumPos||'top')==='top'?'bg-blue-900 text-white':'text-slate-600'}">講台在前(上)</button><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'bottom')" class="px-2 py-0.5 rounded text-[11px] font-bold ${sg.podiumPos==='bottom'?'bg-blue-900 text-white':'text-slate-600'}">講台在後(下)</button></div></div><div id="hub-roster-${sgIdx}" class="${sg.rosterList.length > 0 ? 'hidden' : ''} bg-white p-2 rounded-lg border border-emerald-200 space-y-1.5"><textarea rows="3" placeholder="01 王小明&#10;02 陳小華" oninput="getActiveRecord().seatingGroups[${sgIdx}].rawRoster = this.value; saveHubToLocal();" class="w-full border border-slate-300 rounded p-1.5 text-xs">${escapeHtml(sg.rawRoster || '')}</textarea><button type="button" onclick="importHubRoster(${sgIdx})" class="px-3 py-1 rounded bg-emerald-700 text-white font-bold">匯入並依序填入</button></div>`;
           card.appendChild(ctrl);
-
-          const podiumBar = document.createElement('div');
-          podiumBar.className = 'text-center text-xs font-extrabold bg-slate-200/80 text-slate-800 rounded-lg py-1 border border-slate-300';
+          const podiumBar = document.createElement('div'); podiumBar.className = 'text-center text-xs font-extrabold bg-slate-200/80 text-slate-800 rounded-lg py-1 border border-slate-300';
           podiumBar.textContent = sg.podiumPos === 'bottom' ? '【 講 台 / 黑 板 （後） 】' : '【 講 台 / 黑 板 （前） 】';
-
-          const gridWrap = document.createElement('div');
-          gridWrap.className = 'grid gap-1.5';
-          gridWrap.style.gridTemplateColumns = `repeat(${sg.cols}, minmax(0, 1fr))`;
-
+          const gridWrap = document.createElement('div'); gridWrap.className = 'grid gap-1.5'; gridWrap.style.gridTemplateColumns = `repeat(${sg.cols}, minmax(0, 1fr))`;
           const total = sg.cols * sg.rows;
           for (let sIdx = 0; sIdx < total; sIdx++) {
-            if (!sg.seats[sIdx]) {
-              sg.seats[sIdx] = { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
-            }
+            if (!sg.seats[sIdx]) sg.seats[sIdx] = { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
             const seat = sg.seats[sIdx];
             const cObj = SEAT_COLOR_OPTIONS.find((c) => c.key === (seat.colorKey || 'none')) || SEAT_COLOR_OPTIONS[0];
             const isMarked = cObj.key !== 'none';
-
-            const cell = document.createElement('div');
-            cell.className = 'rounded-lg border p-1.5 flex flex-col gap-1';
-            cell.style.backgroundColor = cObj.bg;
-            cell.style.borderColor = cObj.border;
-
-            const savedPillsHtml = savedSeatTags.map((tg, tIdx) => `
-              <span class="inline-flex items-center bg-white border border-slate-300 rounded px-1 text-[10px]">
-                <button type="button" onclick="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText='${escapeAttr(tg)}'; saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="font-bold text-slate-700">${escapeHtml(tg)}</button>
-                <button type="button" onclick="deleteSavedSeatTag(${tIdx})" class="ml-1 text-red-500 font-bold">×</button>
-              </span>
-            `).join('');
-
-            cell.innerHTML = `
-              <div class="flex items-center justify-between gap-0.5">
-                <input type="text" value="${escapeAttr(seat.num)}" placeholder="號"
-                  oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].num = this.value; saveHubToLocal(); renderPreview();"
-                  class="w-7 text-[11px] font-bold text-center border-b border-slate-200 bg-transparent focus:outline-none" />
-                <button type="button" onclick="cycleSeatColor(${sgIdx}, ${sIdx})"
-                  class="px-1 py-0.5 rounded text-[10px] font-bold border border-slate-300 bg-white/80 hover:bg-white">
-                  ${seat.tagText || '標記'}
-                </button>
-              </div>
-              <input type="text" value="${escapeAttr(seat.name)}" placeholder="姓名"
-                oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].name = this.value; saveHubToLocal(); renderPreview();"
-                class="w-full text-xs font-extrabold text-center bg-transparent focus:outline-none" />
-              ${isMarked ? `
-                <div class="pt-1 border-t border-black/10 space-y-1">
-                  <div class="flex flex-wrap gap-1 justify-center">
-                    ${SEAT_COLOR_OPTIONS.map((opt) => `
-                      <button type="button" onclick="setSeatColor(${sgIdx}, ${sIdx}, '${opt.key}')" title="${opt.name}"
-                        style="background:${opt.bg}; border-color:${opt.border};"
-                        class="w-3.5 h-3.5 rounded-full border"></button>
-                    `).join('')}
-                  </div>
-                  <input type="text" value="${escapeAttr(seat.tagText || '')}" placeholder="標記文字"
-                    onchange="rememberSeatTag(this.value); renderSeatingEditor();"
-                    oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText = this.value; saveHubToLocal(); renderPreview();"
-                    class="w-full text-[10px] font-bold text-center bg-white/90 border border-slate-300 rounded px-1 py-0.5" />
-                  ${savedSeatTags.length > 0 ? `<div class="flex flex-wrap gap-0.5">${savedPillsHtml}</div>` : ''}
-                </div>
-              ` : ''}
-              <input type="text" value="${escapeAttr(seat.note || '')}"
-                oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].note = this.value; saveHubToLocal(); renderPreview();"
-                class="w-full text-[10px] text-center bg-white/60 border border-slate-200/80 rounded px-1 py-0.5 focus:bg-white focus:outline-none" />
-            `;
+            const cell = document.createElement('div'); cell.className = 'rounded-lg border p-1.5 flex flex-col gap-1'; cell.style.backgroundColor = cObj.bg; cell.style.borderColor = cObj.border;
+            const savedPillsHtml = savedSeatTags.map((tg, tIdx) => `<span class="inline-flex items-center bg-white border border-slate-300 rounded px-1 text-[10px]"><button type="button" onclick="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText='${escapeAttr(tg)}'; saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="font-bold text-slate-700">${escapeHtml(tg)}</button><button type="button" onclick="deleteSavedSeatTag(${tIdx})" class="ml-1 text-red-500 font-bold">×</button></span>`).join('');
+            cell.innerHTML = `<div class="flex items-center justify-between gap-0.5"><input type="text" value="${escapeAttr(seat.num)}" placeholder="號" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].num = this.value; saveHubToLocal(); renderPreview();" class="w-7 text-[11px] font-bold text-center border-b border-slate-200 bg-transparent focus:outline-none" /><button type="button" onclick="cycleSeatColor(${sgIdx}, ${sIdx})" class="px-1 py-0.5 rounded text-[10px] font-bold border border-slate-300 bg-white/80 hover:bg-white">${seat.tagText || '標記'}</button></div><input type="text" value="${escapeAttr(seat.name)}" placeholder="姓名" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].name = this.value; saveHubToLocal(); renderPreview();" class="w-full text-xs font-extrabold text-center bg-transparent focus:outline-none" />${isMarked ? `<div class="pt-1 border-t border-black/10 space-y-1"><div class="flex flex-wrap gap-1 justify-center">${SEAT_COLOR_OPTIONS.map((opt) => `<button type="button" onclick="setSeatColor(${sgIdx}, ${sIdx}, '${opt.key}')" title="${opt.name}" style="background:${opt.bg}; border-color:${opt.border};" class="w-3.5 h-3.5 rounded-full border"></button>`).join('')}</div><input type="text" value="${escapeAttr(seat.tagText || '')}" placeholder="標記文字" onchange="rememberSeatTag(this.value); renderSeatingEditor();" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] font-bold text-center bg-white/90 border border-slate-300 rounded px-1 py-0.5" />${savedSeatTags.length > 0 ? `<div class="flex flex-wrap gap-0.5">${savedPillsHtml}</div>` : ''}</div>` : ''}<input type="text" value="${escapeAttr(seat.note || '')}" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] text-center bg-white/60 border border-slate-200/80 rounded px-1 py-0.5 focus:bg-white focus:outline-none" />`;
             gridWrap.appendChild(cell);
           }
-
-          if (sg.podiumPos === 'bottom') {
-            card.appendChild(gridWrap);
-            card.appendChild(podiumBar);
-          } else {
-            card.appendChild(podiumBar);
-            card.appendChild(gridWrap);
-          }
+          if (sg.podiumPos === 'bottom') { card.appendChild(gridWrap); card.appendChild(podiumBar); } else { card.appendChild(podiumBar); card.appendChild(gridWrap); }
         }
         container.appendChild(card);
       });
     }
-
     function importHubRoster(sgIdx) {
       const sg = getActiveRecord().seatingGroups[sgIdx];
       const list = (sg.rawRoster || '').split('\n').map((l) => l.trim()).filter(Boolean).map((line, i) => {
@@ -2191,31 +1657,17 @@ function doPost(e) {
       });
       sg.rosterList = list;
       const total = sg.cols * sg.rows;
-      for (let i = 0; i < total; i++) {
-        if (list[i]) {
-          sg.seats[i].num = list[i].num;
-          sg.seats[i].name = list[i].name;
-        }
-      }
-      saveHubToLocal();
-      renderSeatingEditor();
-      renderPreview();
+      for (let i = 0; i < total; i++) { if (list[i]) { sg.seats[i].num = list[i].num; sg.seats[i].name = list[i].name; } }
+      saveHubToLocal(); renderSeatingEditor(); renderPreview();
     }
-
     function handleSeatingImg(event, sgIdx) {
-      const file = event.target.files[0];
-      if (!file) return;
-      compressImageFile(file, 1000, (dataUrl) => {
-        getActiveRecord().seatingGroups[sgIdx].image = dataUrl;
-        saveHubToLocal();
-        renderSeatingEditor();
-        renderPreview();
-      });
+      const file = event.target.files[0]; if (!file) return;
+      compressImageFile(file, 1000, (dataUrl) => { getActiveRecord().seatingGroups[sgIdx].image = dataUrl; saveHubToLocal(); renderSeatingEditor(); renderPreview(); });
       event.target.value = '';
     }
 
     // =========================================================================
-    // 9. 右側 A4 即時預覽與 Word / PDF / PNG 匯出
+    // 9. 右側 A4 預覽與匯出
     // =========================================================================
     function getSanitizedRichHTML(htmlStr) {
       if (!htmlStr) return '';
@@ -2224,7 +1676,6 @@ function doPost(e) {
       temp.querySelectorAll('script, style, iframe, object').forEach((el) => el.remove());
       return temp.innerHTML;
     }
-
     function renderSingleDayPreviewHTML(rec) {
       const wk = getWeekdayLabel(rec.date || hubState.activeDate);
       const dateStr = (rec.date || hubState.activeDate).replace(/-/g, '/');
@@ -2232,99 +1683,35 @@ function doPost(e) {
       const docLabel = rec.subType === 'subject' ? '科任代課交接單' : '導師代課交接單';
       const title = `${titlePrefix ? titlePrefix + '｜' : ''}${dateStr}（${wk}）${docLabel}`;
       const showTeacher = !hubState.wsOptions.hideTeacherName && (rec.teacherName || '').trim();
-
       const visiblePeriods = (rec.periods || []).filter((p) => {
         if (!hubState.wsOptions.hideEmptyPeriods) return true;
-        const plain = (p.tasksHtml || '').replace(/<[^>]*>/g, '').trim();
-        return (p.subject || '').trim() || plain || (p.images || []).length > 0;
+        return (p.subject || '').trim() || (p.tasksHtml || '').replace(/<[^>]*>/g, '').trim() || (p.images || []).length > 0;
       });
-
-      let html = `<div class="a4-sheet">`;
-      html += `
-        <div style="border-bottom: 2px solid #0F172A; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 6px;">
-          <div style="font-size: 16.5px; font-weight: 900; color: #000000;">${escapeHtml(title)}</div>
-          ${showTeacher ? `<div style="font-size: 12.5px; font-weight: 700; color: #334155;">原任老師：${escapeHtml(rec.teacherName)}</div>` : ''}
-        </div>
-      `;
-
+      let html = `<div class="a4-sheet"><div style="border-bottom: 2px solid #0F172A; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 6px;"><div style="font-size: 16.5px; font-weight: 900; color: #000000;">${escapeHtml(title)}</div>${showTeacher ? `<div style="font-size: 12.5px; font-weight: 700; color: #334155;">任課老師：${escapeHtml(rec.teacherName)}</div>` : ''}</div>`;
       if (rec.scheduleImage && !hubState.wsOptions.hideScheduleImage) {
-        html += `
-          <div style="margin-bottom: 12px; text-align: center; border: 1px solid #CBD5E1; padding: 6px;">
-            <div style="font-size: 11px; font-weight: 700; margin-bottom: 4px;">【當日課表對照圖】</div>
-            <img src="${rec.scheduleImage}" style="max-width: 100%; max-height: 240px; object-fit: contain; margin: 0 auto; display: block;" />
-          </div>
-        `;
+        html += `<div style="margin-bottom: 12px; text-align: center; border: 1px solid #CBD5E1; padding: 6px;"><div style="font-size: 11px; font-weight: 700; margin-bottom: 4px;">【當日課表對照圖】</div><img src="${rec.scheduleImage}" style="max-width: 100%; max-height: 240px; object-fit: contain; margin: 0 auto; display: block;" /></div>`;
       }
-
-      html += `
-        <table class="print-table" style="margin-bottom: 12px;">
-          <thead>
-            <tr>
-              <th style="width: 14%;">時段</th>
-              <th style="width: 22%;">${rec.subType === 'subject' ? '班級／教室' : '課表'}</th>
-              <th style="width: 64%;">應做事項</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
+      html += `<table class="print-table" style="margin-bottom: 12px;"><thead><tr><th style="width: 14%;">時段</th><th style="width: 22%;">${rec.subType === 'subject' ? '班級／教室' : '課表'}</th><th style="width: 64%;">應做事項</th></tr></thead><tbody>`;
       visiblePeriods.forEach((p) => {
         const taskHtml = getSanitizedRichHTML(p.tasksHtml);
-        const linkHtml = (p.links || '').trim()
-          ? `<div style="margin-top:4px; font-size:11.5px; color:#1E40AF;">🔗 連結：${escapeHtml(p.links)}</div>`
-          : '';
+        const linkHtml = (p.links || '').trim() ? `<div style="margin-top:4px; font-size:11.5px; color:#1E40AF;">🔗 連結：${escapeHtml(p.links)}</div>` : '';
         let imgsHtml = '';
         if (p.images && p.images.length > 0) {
-          imgsHtml = `<div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;">`;
-          p.images.forEach((im) => {
-            imgsHtml += `
-              <div style="flex: 1 1 46%; max-width: 48%; border: 1px solid #CBD5E1; padding: 4px; text-align: center;">
-                <img src="${im.dataUrl}" style="max-width: 100%; max-height: 180px; object-fit: contain; margin: 0 auto;" />
-                ${im.caption ? `<div style="font-size: 11px; margin-top: 2px;">${escapeHtml(im.caption)}</div>` : ''}
-              </div>
-            `;
-          });
-          imgsHtml += `</div>`;
+          imgsHtml = `<div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;">` + p.images.map((im) => `<div style="flex: 1 1 46%; max-width: 48%; border: 1px solid #CBD5E1; padding: 4px; text-align: center;"><img src="${im.dataUrl}" style="max-width: 100%; max-height: 180px; object-fit: contain; margin: 0 auto;" />${im.caption ? `<div style="font-size: 11px; margin-top: 2px;">${escapeHtml(im.caption)}</div>` : ''}</div>`).join('') + `</div>`;
         }
-        html += `
-          <tr>
-            <td style="text-align: center; font-weight: 700; background-color: #F8FAFC;">${escapeHtml(p.timeSlot)}</td>
-            <td style="text-align: center; font-weight: 700;">${escapeHtml(p.subject)}</td>
-            <td><div>${taskHtml}</div>${linkHtml}${imgsHtml}</td>
-          </tr>
-        `;
+        html += `<tr><td style="text-align: center; font-weight: 700; background-color: #F8FAFC;">${escapeHtml(p.timeSlot)}</td><td style="text-align: center; font-weight: 700;">${escapeHtml(p.subject)}</td><td><div>${taskHtml}</div>${linkHtml}${imgsHtml}</td></tr>`;
       });
       html += `</tbody></table>`;
-
       const notesHtml = getSanitizedRichHTML(rec.scheduleNotesHtml);
       if (notesHtml.replace(/<[^>]*>/g, '').trim()) {
-        html += `
-          <div style="margin-bottom: 12px; border: 1px solid #334155; padding: 8px 10px; background: #F8FAFC;">
-            <div style="font-size: 12px; font-weight: 900; margin-bottom: 4px;">📌 課表附註 / 導師額外叮嚀：</div>
-            <div style="font-size: 13px; line-height: 1.55;">${notesHtml}</div>
-          </div>
-        `;
+        html += `<div style="margin-bottom: 12px; border: 1px solid #334155; padding: 8px 10px; background: #F8FAFC;"><div style="font-size: 12px; font-weight: 900; margin-bottom: 4px;">📌 課表附註 / 導師額外叮嚀：</div><div style="font-size: 13px; line-height: 1.55;">${notesHtml}</div></div>`;
       }
-
       if (rec.campusMapImage && !hubState.wsOptions.hideCampusMap) {
-        html += `
-          <div style="margin-bottom: 12px; border: 1px solid #CBD5E1; padding: 6px; text-align: center;">
-            <div style="font-size: 12px; font-weight: 800; margin-bottom: 4px;">🗺️ 學校平面圖 ${rec.campusMapNote ? '（' + escapeHtml(rec.campusMapNote) + '）' : ''}</div>
-            <img src="${rec.campusMapImage}" style="max-width: 100%; max-height: 240px; object-fit: contain; margin: 0 auto; display: block;" />
-          </div>
-        `;
+        html += `<div style="margin-bottom: 12px; border: 1px solid #CBD5E1; padding: 6px; text-align: center;"><div style="font-size: 12px; font-weight: 800; margin-bottom: 4px;">🗺️ 學校平面圖 ${rec.campusMapNote ? '（' + escapeHtml(rec.campusMapNote) + '）' : ''}</div><img src="${rec.campusMapImage}" style="max-width: 100%; max-height: 240px; object-fit: contain; margin: 0 auto; display: block;" /></div>`;
       }
-
       (rec.activities || []).forEach((act) => {
-        const desc = getSanitizedRichHTML(act.descriptionHtml);
-        html += `
-          <table class="print-table" style="margin-bottom: 12px;">
-            <thead><tr><th style="text-align: left; padding-left: 10px;">${escapeHtml(act.title || '當日學校活動')}</th></tr></thead>
-            <tbody><tr><td>${desc}</td></tr></tbody>
-          </table>
-        `;
+        html += `<table class="print-table" style="margin-bottom: 12px;"><thead><tr><th style="text-align: left; padding-left: 10px;">${escapeHtml(act.title || '當日學校活動')}</th></tr></thead><tbody><tr><td>${getSanitizedRichHTML(act.descriptionHtml)}</td></tr></tbody></table>`;
       });
-
       (rec.seatingGroups || []).forEach((sg) => {
         html += `<div style="margin-top: 12px;"><div style="font-size: 13.5px; font-weight: 900; border-left: 4px solid #334155; padding-left: 8px; margin-bottom: 6px;">${escapeHtml(sg.title || '班級座位表')}</div>`;
         if (sg.mode === 'image') {
@@ -2341,14 +1728,7 @@ function doPost(e) {
               const s = sg.seats[r * sg.cols + c] || { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
               const cObj = SEAT_COLOR_OPTIONS.find((x) => x.key === (s.colorKey || 'none')) || SEAT_COLOR_OPTIONS[0];
               const marked = cObj.key !== 'none';
-              html += `
-                <td style="padding: 4px; background-color: ${marked ? cObj.bg : '#FFFFFF'}; color: ${marked ? cObj.text : '#000000'};">
-                  <div style="font-size: 10px; font-weight: 700;">${escapeHtml(s.num)}</div>
-                  <div style="font-size: 12px; font-weight: 800;">${escapeHtml(s.name)}</div>
-                  ${s.tagText ? `<div style="font-size: 10px; font-weight: 700;">[${escapeHtml(s.tagText)}]</div>` : ''}
-                  ${s.note ? `<div style="font-size: 9.5px; color: #475569;">${escapeHtml(s.note)}</div>` : ''}
-                </td>
-              `;
+              html += `<td style="padding: 4px; background-color: ${marked ? cObj.bg : '#FFFFFF'}; color: ${marked ? cObj.text : '#000000'};"><div style="font-size: 10px; font-weight: 700;">${escapeHtml(s.num)}</div><div style="font-size: 12px; font-weight: 800;">${escapeHtml(s.name)}</div>${s.tagText ? `<div style="font-size: 10px; font-weight: 700;">[${escapeHtml(s.tagText)}]</div>` : ''}${s.note ? `<div style="font-size: 9.5px; color: #475569;">${escapeHtml(s.note)}</div>` : ''}</td>`;
             }
             html += `</tr>`;
           }
@@ -2357,44 +1737,19 @@ function doPost(e) {
         }
         html += `</div>`;
       });
-
       html += `</div>`;
       return html;
     }
-
-    function renderPreview() {
-      const container = document.getElementById('preview-render-container');
-      if (!container) return;
-      container.innerHTML = renderSingleDayPreviewHTML(getActiveRecord());
-    }
-
+    function renderPreview() { const c = document.getElementById('preview-render-container'); if (c) c.innerHTML = renderSingleDayPreviewHTML(getActiveRecord()); }
     function exportWorkspaceWord() {
       const rec = getActiveRecord();
-      const bodyContent = renderSingleDayPreviewHTML(rec);
-      const wordHtml = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset="utf-8" /><title>代課交接單</title>
-        <style>
-          @page { size: A4 portrait; margin: 1.2cm 1.4cm; }
-          body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: #000000; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 10.5pt; }
-          th, td { border: 1pt solid #334155; padding: 5pt 6pt; vertical-align: top; }
-          th { background-color: #F1F5F9; font-weight: bold; text-align: center; }
-          img { max-width: 460px; height: auto; }
-        </style></head><body>${bodyContent}</body></html>
-      `;
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      triggerDownloadBlob(blob, `${rec.school || '代課'}_${hubState.activeDate}_交接單.doc`);
+      const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset="utf-8" /><title>代課交接單</title><style>@page { size: A4 portrait; margin: 1.2cm 1.4cm; } body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: #000000; } table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 10.5pt; } th, td { border: 1pt solid #334155; padding: 5pt 6pt; vertical-align: top; } th { background-color: #F1F5F9; font-weight: bold; text-align: center; } img { max-width: 460px; height: auto; }</style></head><body>${renderSingleDayPreviewHTML(rec)}</body></html>`;
+      triggerDownloadBlob(new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' }), `${rec.school || '代課'}_${hubState.activeDate}_交接單.doc`);
       showToast('已匯出 Word 檔 (.doc)');
     }
-
-    function triggerWorkspacePrint() {
-      window.print();
-    }
-
+    function triggerWorkspacePrint() { window.print(); }
     function exportWorkspacePNG() {
-      const target = document.getElementById('preview-render-container');
-      if (!target) return;
+      const target = document.getElementById('preview-render-container'); if (!target) return;
       showToast('正在產生 PNG 圖檔...');
       html2canvas(target, { scale: 2, backgroundColor: '#FFFFFF' }).then((canvas) => {
         canvas.toBlob((blob) => {
@@ -2406,741 +1761,333 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 10. 年度統計報表（含 115 年官方薪級、月日薪微調、導師費 4000 折算與明細展開刪除）
+    // 10. 年度統計報表（極簡儀表板版）
     // =========================================================================
+    function openStatsRateSettingsModal() { const m = document.getElementById('stats-rate-settings-modal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeStatsRateSettingsModal() { const m = document.getElementById('stats-rate-settings-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function setStatsSubTab(tab) {
+      statsSubTab = tab;
+      const btnM = document.getElementById('stats-tab-month'), btnS = document.getElementById('stats-tab-school');
+      const panelM = document.getElementById('stats-panel-month'), panelS = document.getElementById('stats-panel-school');
+      const emptyWrap = document.getElementById('stats-empty-months-wrap');
+      if (tab === 'school') {
+        btnS.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-900 text-white shadow-sm';
+        btnM.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900';
+        panelM.classList.add('hidden'); panelS.classList.remove('hidden'); if (emptyWrap) emptyWrap.classList.add('hidden');
+      } else {
+        btnM.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-900 text-white shadow-sm';
+        btnS.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900';
+        panelS.classList.add('hidden'); panelM.classList.remove('hidden'); if (emptyWrap) emptyWrap.classList.remove('hidden');
+      }
+    }
+    function toggleShowEmptyMonths(checked) { showEmptyStatsMonths = !!checked; renderStatsView(); }
+    function startEditMonthDailyRate(mKey) { editingRateMonthKey = mKey; renderStatsView(); setTimeout(() => { const inp = document.getElementById(`edit-rate-input-${mKey}`); if (inp) { inp.focus(); inp.select(); } }, 20); }
+    function commitMonthDailyRate(mKey, val) { editingRateMonthKey = null; updateMonthDailyRate(mKey, val); }
+    function setSelectedKpiMonth(mNum) { selectedKpiMonth = parseInt(mNum, 10) || (new Date().getMonth() + 1); renderStatsView(); }
+
     function getYearRateObj(yearStr) {
       if (!hubState.yearlyRates) hubState.yearlyRates = {};
-      if (!hubState.yearlyRates[yearStr]) {
-        hubState.yearlyRates[yearStr] = {
-          hourlyRate: 405,
-          homeroomMonthly: 4000,
-          monthlyDailyRates: {}
-        };
-      }
-      if (!hubState.yearlyRates[yearStr].monthlyDailyRates) {
-        hubState.yearlyRates[yearStr].monthlyDailyRates = {};
-      }
-      if (hubState.yearlyRates[yearStr].homeroomMonthly === undefined) {
-        hubState.yearlyRates[yearStr].homeroomMonthly = 4000;
-      }
+      if (!hubState.yearlyRates[yearStr]) hubState.yearlyRates[yearStr] = { hourlyRate: 405, homeroomMonthly: 4000, monthlyDailyRates: {} };
+      if (!hubState.yearlyRates[yearStr].monthlyDailyRates) hubState.yearlyRates[yearStr].monthlyDailyRates = {};
+      if (hubState.yearlyRates[yearStr].homeroomMonthly === undefined) hubState.yearlyRates[yearStr].homeroomMonthly = 4000;
       return hubState.yearlyRates[yearStr];
     }
-
     function refreshStatsQualDropdown() {
-      const sel = document.getElementById('stats-qual-select');
-      if (!sel) return;
-      const curVal = sel.value;
-      const allPresets = { ...OFFICIAL_115_QUALIFICATIONS, ...customRatePresets };
-      sel.innerHTML = Object.keys(allPresets)
-        .map((k) => `<option value="${escapeAttr(k)}">${escapeHtml(allPresets[k].label)}</option>`)
-        .join('');
+      const sel = document.getElementById('stats-qual-select'); if (!sel) return;
+      const curVal = sel.value; const allPresets = { ...OFFICIAL_115_QUALIFICATIONS, ...customRatePresets };
+      sel.innerHTML = Object.keys(allPresets).map((k) => `<option value="${escapeAttr(k)}">${escapeHtml(allPresets[k].label)}</option>`).join('');
       if (curVal && allPresets[curVal]) sel.value = curVal;
     }
-
-    function openCustomRateModal() {
-      const m = document.getElementById('custom-rate-modal');
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-    }
-
-    function closeCustomRateModal() {
-      const m = document.getElementById('custom-rate-modal');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-    }
-
+    function openCustomRateModal() { const m = document.getElementById('custom-rate-modal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeCustomRateModal() { const m = document.getElementById('custom-rate-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
     function saveCustomRatePreset() {
       const name = (document.getElementById('cr-name').value || '').trim();
       const d28 = parseInt(document.getElementById('cr-d28').value, 10) || 0;
       const d29 = parseInt(document.getElementById('cr-d29').value, 10) || 0;
       const d30 = parseInt(document.getElementById('cr-d30').value, 10) || 0;
       const d31 = parseInt(document.getElementById('cr-d31').value, 10) || 0;
-      if (!name || !d30) {
-        showToast('請至少填寫方案名稱與日薪金額');
-        return;
-      }
+      if (!name || !d30) { showToast('請至少填寫方案名稱與日薪金額'); return; }
       const key = 'custom_' + Date.now();
       customRatePresets[key] = { label: name, d28: d28 || d30, d29: d29 || d30, d30, d31: d31 || d30 };
-      saveCustomRatePresets();
-      refreshStatsQualDropdown();
-      document.getElementById('stats-qual-select').value = key;
-      closeCustomRateModal();
-      showToast(`已新增薪資方案「${name}」`);
+      saveCustomRatePresets(); refreshStatsQualDropdown(); document.getElementById('stats-qual-select').value = key;
+      closeCustomRateModal(); showToast(`已新增薪資方案「${name}」`);
     }
-
     function applyOfficialRatesForYear() {
       const yearStr = document.getElementById('stats-year-select').value;
       const qualKey = document.getElementById('stats-qual-select').value;
-      const allPresets = { ...OFFICIAL_115_QUALIFICATIONS, ...customRatePresets };
-      const preset = allPresets[qualKey];
-      if (!preset) return;
-
-      const rateObj = getYearRateObj(yearStr);
-      const yNum = parseInt(yearStr, 10);
+      const preset = { ...OFFICIAL_115_QUALIFICATIONS, ...customRatePresets }[qualKey]; if (!preset) return;
+      const rateObj = getYearRateObj(yearStr); const yNum = parseInt(yearStr, 10);
+      rateObj.qualKey = qualKey;
+      rateObj.qualLabel = preset.label;
       for (let m = 1; m <= 12; m++) {
         const daysInM = new Date(yNum, m, 0).getDate();
-        const mKey = `${yearStr}-${String(m).padStart(2, '0')}`;
-        rateObj.monthlyDailyRates[mKey] = preset['d' + daysInM] || preset.d30;
+        rateObj.monthlyDailyRates[`${yearStr}-${String(m).padStart(2, '0')}`] = preset['d' + daysInM] || preset.d30;
       }
-      saveHubToLocal();
-      renderStatsView();
-      showToast(`已依 ${yearStr} 年各月天數帶入「${preset.label}」日薪！`);
+      saveHubToLocal(); renderStatsView(); showToast(`已依 ${yearStr} 年各月天數帶入「${preset.label}」日薪！`);
     }
-
-    function updateYearHourlyRate(val) {
-      const yearStr = document.getElementById('stats-year-select').value;
-      getYearRateObj(yearStr).hourlyRate = parseFloat(val) || 0;
-      saveHubToLocal();
-      renderStatsView();
-    }
-
+    function updateYearHourlyRate(val) { getYearRateObj(document.getElementById('stats-year-select').value).hourlyRate = parseFloat(val) || 0; saveHubToLocal(); renderStatsView(); }
     function updateYearHomeroomMonthly(val) {
       const yearStr = document.getElementById('stats-year-select').value;
       getYearRateObj(yearStr).homeroomMonthly = parseFloat(val) || 0;
-      const inp = document.getElementById('stats-homeroom-monthly');
-      if (inp) inp.value = getYearRateObj(yearStr).homeroomMonthly;
-      saveHubToLocal();
-      renderStatsView();
+      const inp = document.getElementById('stats-homeroom-monthly'); if (inp) inp.value = getYearRateObj(yearStr).homeroomMonthly;
+      saveHubToLocal(); renderStatsView();
     }
-
-    function updateMonthDailyRate(mKey, val) {
-      const yearStr = mKey.slice(0, 4);
-      getYearRateObj(yearStr).monthlyDailyRates[mKey] = parseFloat(val) || 0;
-      saveHubToLocal();
-      renderStatsView();
-    }
-
-    function toggleStatsMonthExpand(mKey) {
-      expandedStatsMonths[mKey] = !expandedStatsMonths[mKey];
-      renderStatsView();
-    }
-
+    function updateMonthDailyRate(mKey, val) { getYearRateObj(mKey.slice(0, 4)).monthlyDailyRates[mKey] = parseFloat(val) || 0; saveHubToLocal(); renderStatsView(); }
+    function toggleStatsMonthExpand(mKey) { expandedStatsMonths[mKey] = !expandedStatsMonths[mKey]; renderStatsView(); }
     function deleteRecordFromStats(dateStr, recId) {
-      const list = hubState.records[dateStr];
-      if (!Array.isArray(list)) return;
+      const list = hubState.records[dateStr]; if (!Array.isArray(list)) return;
       const idx = list.findIndex((r) => r.id === recId);
-      if (idx !== -1) {
-        list.splice(idx, 1);
-        if (list.length === 0) delete hubState.records[dateStr];
-        saveHubToLocal();
-        renderStatsView();
-        showToast(`已刪除 ${dateStr} 的代課紀錄`);
-      }
+      if (idx !== -1) { list.splice(idx, 1); if (list.length === 0) delete hubState.records[dateStr]; saveHubToLocal(); renderStatsView(); showToast(`已刪除 ${dateStr} 的代課紀錄`); }
     }
 
     function renderStatsView() {
-      const yearSel = document.getElementById('stats-year-select');
-      if (!yearSel) return;
-
+      const yearSel = document.getElementById('stats-year-select'); if (!yearSel) return;
       const yearsSet = new Set([String(new Date().getFullYear()), String(hubState.calYear)]);
-      Object.keys(hubState.records).forEach((d) => {
-        if (d && d.length >= 4) yearsSet.add(d.slice(0, 4));
-      });
+      Object.keys(hubState.records).forEach((d) => { if (d && d.length >= 4) yearsSet.add(d.slice(0, 4)); });
       const prevYear = yearSel.value;
-      yearSel.innerHTML = Array.from(yearsSet).sort().reverse()
-        .map((y) => `<option value="${y}">${y} 年度</option>`).join('');
+      yearSel.innerHTML = Array.from(yearsSet).sort().reverse().map((y) => `<option value="${y}">${y} 年度</option>`).join('');
       if (prevYear && yearsSet.has(prevYear)) yearSel.value = prevYear;
       const yearStr = yearSel.value;
 
       refreshStatsQualDropdown();
       const rateObj = getYearRateObj(yearStr);
-      document.getElementById('stats-hourly-rate').value = rateObj.hourlyRate;
-      document.getElementById('stats-homeroom-monthly').value = rateObj.homeroomMonthly;
+      const qualSel = document.getElementById('stats-qual-select');
+      if (qualSel && rateObj.qualKey) qualSel.value = rateObj.qualKey;
+      const hourlyInp = document.getElementById('stats-hourly-rate');
+      const allowInp = document.getElementById('stats-homeroom-monthly');
+      if (hourlyInp) hourlyInp.value = rateObj.hourlyRate;
+      if (allowInp) allowInp.value = rateObj.homeroomMonthly;
+      const summaryTxt = document.getElementById('stats-rate-summary-text');
+      if (summaryTxt) summaryTxt.textContent = `目前標準：${rateObj.qualLabel || '尚未帶入學歷資格'} ｜ 鐘點 $${rateObj.hourlyRate}/節 ｜ 導師費 $${Number(rateObj.homeroomMonthly).toLocaleString()}/月（依大小月折算）`;
 
       const yNum = parseInt(yearStr, 10);
-      let totalDays = 0;
-      let totalPeriods = 0;
-      let totalGrossIncome = 0;
-      const schoolMap = {};
-      const monthRows = [];
+      let totalDays = 0, totalPeriods = 0, totalGrossIncome = 0;
+      const schoolMap = {}; const monthRows = [];
 
       for (let m = 1; m <= 12; m++) {
         const mKey = `${yearStr}-${String(m).padStart(2, '0')}`;
         const daysInM = new Date(yNum, m, 0).getDate();
         const dailyRate = rateObj.monthlyDailyRates[mKey] || 0;
-        const dailyHomeroomAllowance = rateObj.homeroomMonthly > 0
-          ? Math.round(rateObj.homeroomMonthly / daysInM)
-          : 0;
-
-        let mDays = 0;
-        let mPeriods = 0;
-        let mIncome = 0;
-        const details = [];
+        const dailyHomeroomAllowance = rateObj.homeroomMonthly > 0 ? Math.round(rateObj.homeroomMonthly / daysInM) : 0;
+        let mDays = 0, mPeriods = 0, mIncome = 0; const details = [];
 
         Object.keys(hubState.records).sort().forEach((dateStr) => {
           if (!dateStr.startsWith(mKey)) return;
           (hubState.records[dateStr] || []).filter(hasMeaningfulRecordData).forEach((rec) => {
             const sch = (rec.school || '未填寫學校').trim();
-            if (!schoolMap[sch]) {
-              schoolMap[sch] = { days: 0, periods: 0, publicCnt: 0, selfCnt: 0, income: 0 };
-            }
-            if (rec.fundingType === 'self') schoolMap[sch].selfCnt++;
-            else schoolMap[sch].publicCnt++;
-
+            if (!schoolMap[sch]) schoolMap[sch] = { days: 0, periods: 0, publicCnt: 0, selfCnt: 0, income: 0 };
+            if (rec.fundingType === 'self') schoolMap[sch].selfCnt++; else schoolMap[sch].publicCnt++;
             let recIncome = 0;
             if (rec.subType === 'subject') {
-              const pCnt = Number(rec.periodsCount) || 0;
-              recIncome = Math.round(pCnt * rateObj.hourlyRate);
-              mPeriods += pCnt;
-              totalPeriods += pCnt;
-              schoolMap[sch].periods += pCnt;
+              const pCnt = Number(rec.periodsCount) || 0; recIncome = Math.round(pCnt * rateObj.hourlyRate);
+              mPeriods += pCnt; totalPeriods += pCnt; schoolMap[sch].periods += pCnt;
             } else {
-              const dCnt = Number(rec.daysCount) || 0;
-              const allow = rec.hasHomeroomAllowance !== false ? dailyHomeroomAllowance : 0;
+              const dCnt = Number(rec.daysCount) || 0; const allow = rec.hasHomeroomAllowance !== false ? dailyHomeroomAllowance : 0;
               recIncome = Math.round(dCnt * (dailyRate + allow));
-              mDays += dCnt;
-              totalDays += dCnt;
-              schoolMap[sch].days += dCnt;
+              mDays += dCnt; totalDays += dCnt; schoolMap[sch].days += dCnt;
             }
-
-            mIncome += recIncome;
-            totalGrossIncome += recIncome;
-            schoolMap[sch].income += recIncome;
+            mIncome += recIncome; totalGrossIncome += recIncome; schoolMap[sch].income += recIncome;
             details.push({ dateStr, rec, recIncome });
           });
         });
-
         monthRows.push({ m, mKey, daysInM, dailyRate, dailyHomeroomAllowance, mDays, mPeriods, mIncome, details });
       }
 
-      // KPI 卡片
+      const activeKpiRow = monthRows.find((r) => r.m === selectedKpiMonth) || monthRows[0];
+      const monthOptionsHtml = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === selectedKpiMonth ? 'selected' : ''}>${i + 1} 月</option>`).join('');
       document.getElementById('stats-kpi-grid').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-bold text-slate-500">服務學校總數</div>
-          <div class="text-2xl font-black text-slate-900 mt-1">${Object.keys(schoolMap).length} <span class="text-sm font-bold">間</span></div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-bold text-slate-500">導師代課累計</div>
-          <div class="text-2xl font-black text-blue-900 mt-1">${totalDays} <span class="text-sm font-bold">天</span></div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-bold text-slate-500">科任鐘點累計</div>
-          <div class="text-2xl font-black text-emerald-700 mt-1">${totalPeriods} <span class="text-sm font-bold">節</span></div>
+        <div class="bg-blue-50/70 rounded-2xl border-2 border-blue-300 p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-blue-950">本月預估應領</span>
+            <select onchange="setSelectedKpiMonth(this.value)" class="text-xs font-extrabold bg-white border border-blue-300 rounded-lg px-2 py-0.5 text-blue-900">${monthOptionsHtml}</select>
+          </div>
+          <div class="text-2xl font-black text-blue-900 mt-1">NT$ ${activeKpiRow.mIncome.toLocaleString()}</div>
+          <div class="text-[11px] text-blue-800 mt-0.5">導師 ${activeKpiRow.mDays} 天 ｜ 科任 ${activeKpiRow.mPeriods} 節</div>
         </div>
         <div class="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm">
           <div class="text-xs font-bold text-amber-900">年度預估應領（未扣勞健保）</div>
           <div class="text-2xl font-black text-amber-700 mt-1">NT$ ${totalGrossIncome.toLocaleString()}</div>
         </div>
-      `;
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">導師代課累計</div>
+          <div class="text-2xl font-black text-slate-900 mt-1">${totalDays} <span class="text-sm font-bold">天</span></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">科任鐘點累計</div>
+          <div class="text-2xl font-black text-emerald-700 mt-1">${totalPeriods} <span class="text-sm font-bold">節</span></div>
+        </div>`;
 
-      // 各校明細
       const schTbody = document.getElementById('stats-school-tbody');
       const schKeys = Object.keys(schoolMap);
       schTbody.innerHTML = schKeys.length === 0
-        ? `<tr><td colspan="5" class="p-4 text-center text-slate-400">尚無 ${yearStr} 年度代課紀錄</td></tr>`
+        ? `<tr><td colspan="5" class="p-6 text-center text-slate-400">尚無 ${yearStr} 年度代課紀錄</td></tr>`
         : schKeys.map((sch) => {
             const s = schoolMap[sch];
-            return `
-              <tr class="hover:bg-slate-50">
-                <td class="p-2.5 font-extrabold text-slate-900">${escapeHtml(sch)}</td>
-                <td class="p-2.5 text-center font-bold text-blue-900">${s.days} 天</td>
-                <td class="p-2.5 text-center font-bold text-emerald-700">${s.periods} 節</td>
-                <td class="p-2.5 text-center text-xs">公費 ${s.publicCnt} 場 / 自費 ${s.selfCnt} 場</td>
-                <td class="p-2.5 text-right font-extrabold text-slate-900">NT$ ${s.income.toLocaleString()}</td>
-              </tr>
-            `;
+            return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-extrabold text-slate-900">${escapeHtml(sch)}</td><td class="p-2.5 text-center font-bold text-blue-900">${s.days} 天</td><td class="p-2.5 text-center font-bold text-emerald-700">${s.periods} 節</td><td class="p-2.5 text-center text-xs">公費 ${s.publicCnt} 場 / 自費 ${s.selfCnt} 場</td><td class="p-2.5 text-right font-extrabold text-slate-900">NT$ ${s.income.toLocaleString()}</td></tr>`;
           }).join('');
 
-      // 每月明細（點擊展開逐日清單與刪除）
       const mTbody = document.getElementById('stats-month-tbody');
-      mTbody.innerHTML = monthRows.map((row) => {
-        const isExp = !!expandedStatsMonths[row.mKey];
-        let html = `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5 font-extrabold">
-              <button type="button" onclick="toggleStatsMonthExpand('${row.mKey}')" class="inline-flex items-center gap-1.5 text-blue-900 hover:underline">
-                <span>${isExp ? '▼' : '▶'} ${row.m} 月（${row.daysInM}天）</span>
-                <span class="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${row.details.length}筆</span>
-              </button>
-            </td>
-            <td class="p-2.5 text-center font-bold text-blue-900">${row.mDays} 天</td>
-            <td class="p-2.5 text-center">
-              <input type="number" value="${row.dailyRate}" onchange="updateMonthDailyRate('${row.mKey}', this.value)"
-                class="w-20 text-center font-bold border border-slate-300 rounded-lg px-1.5 py-1 bg-white" />
-            </td>
-            <td class="p-2.5 text-center text-xs text-slate-600">+${row.dailyHomeroomAllowance} 元/日</td>
-            <td class="p-2.5 text-center font-bold text-emerald-700">${row.mPeriods} 節</td>
-            <td class="p-2.5 text-right font-extrabold text-slate-900">NT$ ${row.mIncome.toLocaleString()}</td>
-          </tr>
-        `;
-        if (isExp) {
-          html += `
-            <tr class="bg-blue-50/40">
-              <td colspan="6" class="p-3">
-                ${row.details.length === 0
-                  ? '<div class="text-xs text-slate-400 text-center">本月尚無代課紀錄</div>'
-                  : `<div class="space-y-1.5">${row.details.map((item) => {
-                      const r = item.rec;
-                      const unit = r.subType === 'subject'
-                        ? `科任 ${r.periodsCount} 節`
-                        : `導師 ${r.daysCount} 天${r.hasHomeroomAllowance !== false ? '(含導師費)' : ''}`;
-                      return `
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                          <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-extrabold text-slate-800">${item.dateStr}</span>
-                            <span class="font-bold text-blue-900">${escapeHtml(r.school || '未填校名')} ${escapeHtml(r.className || '')}</span>
-                            <span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${unit}</span>
-                            <span class="px-2 py-0.5 rounded ${r.fundingType==='self'?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800'} font-bold">${r.fundingType==='self'?'自費':'公費'}</span>
-                          </div>
-                          <div class="flex items-center gap-2">
-                            <span class="font-extrabold text-slate-900">NT$ ${item.recIncome.toLocaleString()}</span>
-                            <button type="button" onclick="openDateWorkspace('${item.dateStr}')" class="px-2 py-1 rounded bg-blue-50 text-blue-800 font-bold hover:bg-blue-100">✏️ 編輯</button>
-                            <button type="button" onclick="deleteRecordFromStats('${item.dateStr}', '${r.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold hover:bg-red-100">🗑️ 刪除</button>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}</div>`
-                }
-              </td>
-            </tr>
-          `;
-        }
-        return html;
-      }).join('');
+      const visibleMonthRows = showEmptyStatsMonths ? monthRows : monthRows.filter((r) => r.details.length > 0);
+      mTbody.innerHTML = visibleMonthRows.length === 0
+        ? `<tr><td colspan="5" class="p-6 text-center text-slate-400">本年度尚無代課紀錄（可勾選右上角「顯示空白月份」預先設定日薪）</td></tr>`
+        : visibleMonthRows.map((row) => {
+            const isExp = !!expandedStatsMonths[row.mKey];
+            const isEditingRate = editingRateMonthKey === row.mKey;
+            const rateCellHtml = isEditingRate
+              ? `<input id="edit-rate-input-${row.mKey}" type="number" value="${row.dailyRate}" onblur="commitMonthDailyRate('${row.mKey}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" class="w-20 text-center font-bold border border-blue-400 rounded-lg px-1.5 py-0.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />`
+              : `<span class="font-bold text-slate-700">$${row.dailyRate.toLocaleString()}</span><button type="button" onclick="startEditMonthDailyRate('${row.mKey}')" title="微調該月日薪" class="ml-1 text-slate-400 hover:text-blue-700">✏️</button>`;
+            let html = `<tr class="hover:bg-slate-50"><td class="p-2.5 font-extrabold"><button type="button" onclick="toggleStatsMonthExpand('${row.mKey}')" class="inline-flex items-center gap-1.5 text-blue-900 hover:underline"><span>${isExp ? '▼' : '▶'} ${row.m} 月</span><span class="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${row.details.length}筆</span></button></td><td class="p-2.5 text-center font-bold text-blue-900">${row.mDays} 天</td><td class="p-2.5 text-center font-bold text-emerald-700">${row.mPeriods} 節</td><td class="p-2.5 text-center text-xs">${rateCellHtml}</td><td class="p-2.5 text-right font-extrabold text-slate-900">NT$ ${row.mIncome.toLocaleString()}</td></tr>`;
+            if (isExp) {
+              html += `<tr class="bg-blue-50/40"><td colspan="5" class="p-3">${row.details.length === 0 ? '<div class="text-xs text-slate-400 text-center">本月尚無代課紀錄</div>' : `<div class="space-y-1.5">${row.details.map((item) => {
+                const r = item.rec; const unit = r.subType === 'subject' ? `科任 ${r.periodsCount} 節` : `導師 ${r.daysCount} 天${r.hasHomeroomAllowance !== false ? '(含導師費)' : ''}`;
+                return `<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2 text-xs"><div class="flex flex-wrap items-center gap-2"><span class="font-extrabold text-slate-800">${item.dateStr}</span><span class="font-bold text-blue-900">${escapeHtml(r.school || '未填校名')} ${escapeHtml(r.className || '')}</span><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${unit}</span><span class="px-2 py-0.5 rounded ${r.fundingType==='self'?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800'} font-bold">${r.fundingType==='self'?'自費':'公費'}</span></div><div class="flex items-center gap-2"><span class="font-extrabold text-slate-900">NT$ ${item.recIncome.toLocaleString()}</span><button type="button" onclick="openDateWorkspace('${item.dateStr}')" class="px-2 py-1 rounded bg-blue-50 text-blue-800 font-bold hover:bg-blue-100">✏️ 編輯</button><button type="button" onclick="deleteRecordFromStats('${item.dateStr}', '${r.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold hover:bg-red-100">🗑️ 刪除</button></div></div>`;
+              }).join('')}</div>`}</td></tr>`;
+            }
+            return html;
+          }).join('');
     }
 
     function exportStatsCSV() {
       const yearStr = document.getElementById('stats-year-select').value;
-      const rateObj = getYearRateObj(yearStr);
-      const yNum = parseInt(yearStr, 10);
+      const rateObj = getYearRateObj(yearStr); const yNum = parseInt(yearStr, 10);
       const lines = ['日期,學校,班級,類別,天數,節數,含導師費,經費來源,預估未扣勞健保金額'];
-
       Object.keys(hubState.records).sort().forEach((dateStr) => {
         if (!dateStr.startsWith(yearStr)) return;
-        const m = parseInt(dateStr.slice(5, 7), 10);
-        const mKey = `${yearStr}-${String(m).padStart(2, '0')}`;
-        const daysInM = new Date(yNum, m, 0).getDate();
-        const dailyRate = rateObj.monthlyDailyRates[mKey] || 0;
+        const m = parseInt(dateStr.slice(5, 7), 10); const mKey = `${yearStr}-${String(m).padStart(2, '0')}`;
+        const daysInM = new Date(yNum, m, 0).getDate(); const dailyRate = rateObj.monthlyDailyRates[mKey] || 0;
         const dailyAllow = rateObj.homeroomMonthly > 0 ? Math.round(rateObj.homeroomMonthly / daysInM) : 0;
-
         (hubState.records[dateStr] || []).filter(hasMeaningfulRecordData).forEach((rec) => {
-          const isSubj = rec.subType === 'subject';
-          const dCnt = isSubj ? 0 : (Number(rec.daysCount) || 0);
-          const pCnt = isSubj ? (Number(rec.periodsCount) || 0) : 0;
-          const inc = isSubj
-            ? Math.round(pCnt * rateObj.hourlyRate)
-            : Math.round(dCnt * (dailyRate + (rec.hasHomeroomAllowance !== false ? dailyAllow : 0)));
-          lines.push([
-            dateStr,
-            `"${(rec.school || '').replace(/"/g, '""')}"`,
-            `"${(rec.className || '').replace(/"/g, '""')}"`,
-            isSubj ? '科任鐘點' : '導師代課',
-            dCnt,
-            pCnt,
-            !isSubj && rec.hasHomeroomAllowance !== false ? '是' : '否',
-            rec.fundingType === 'self' ? '自費' : '公費',
-            inc
-          ].join(','));
+          const isSubj = rec.subType === 'subject'; const dCnt = isSubj ? 0 : (Number(rec.daysCount) || 0); const pCnt = isSubj ? (Number(rec.periodsCount) || 0) : 0;
+          const inc = isSubj ? Math.round(pCnt * rateObj.hourlyRate) : Math.round(dCnt * (dailyRate + (rec.hasHomeroomAllowance !== false ? dailyAllow : 0)));
+          lines.push([dateStr, `"${(rec.school || '').replace(/"/g, '""')}"`, `"${(rec.className || '').replace(/"/g, '""')}"`, isSubj ? '科任鐘點' : '導師代課', dCnt, pCnt, !isSubj && rec.hasHomeroomAllowance !== false ? '是' : '否', rec.fundingType === 'self' ? '自費' : '公費', inc].join(','));
         });
       });
-
-      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-      triggerDownloadBlob(blob, `${yearStr}年度_代課明細與薪資統計.csv`);
+      triggerDownloadBlob(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), `${yearStr}年度_代課明細與薪資統計.csv`);
       showToast('已匯出 CSV 對帳報表');
     }
 
     // =========================================================================
-    // 11. 學校聯絡人與常配合老師名錄（含 Google 地圖地址整合）
+    // 11. 學校聯絡人與常配合老師名錄（含 Google 地圖與學校平面圖）
     // =========================================================================
     function refreshContactDatalists() {
-      const sList = document.getElementById('hub-school-datalist');
-      const tList = document.getElementById('hub-teacher-datalist');
-      if (sList) {
-        sList.innerHTML = (hubState.schools || [])
-          .filter((s) => s.name)
-          .map((s) => `<option value="${escapeAttr(s.name)}"></option>`).join('');
-      }
-      if (tList) {
-        tList.innerHTML = (hubState.teachers || [])
-          .filter((t) => t.name)
-          .map((t) => `<option value="${escapeAttr(t.name)}"></option>`).join('');
-      }
+      const sList = document.getElementById('hub-school-datalist'); const tList = document.getElementById('hub-teacher-datalist');
+      if (sList) sList.innerHTML = (hubState.schools || []).filter((s) => s.name).map((s) => `<option value="${escapeAttr(s.name)}"></option>`).join('');
+      if (tList) tList.innerHTML = (hubState.teachers || []).filter((t) => t.name).map((t) => `<option value="${escapeAttr(t.name)}"></option>`).join('');
     }
-
-    function addSchoolEntry() {
-      if (!Array.isArray(hubState.schools)) hubState.schools = [];
-      hubState.schools.unshift({ id: 'sch_' + Date.now(), name: '', address: '', contact: '', note: '' });
-      saveHubToLocal();
-      renderContactsView();
+    function addSchoolEntry() { if (!Array.isArray(hubState.schools)) hubState.schools = []; hubState.schools.unshift({ id: 'sch_' + Date.now(), name: '', address: '', contact: '', note: '', campusMapImage: '' }); saveHubToLocal(); renderContactsView(); }
+    function handleSchoolMapUpload(event, idx) {
+      const file = event.target.files[0]; if (!file) return;
+      compressImageFile(file, 1200, (dataUrl) => { hubState.schools[idx].campusMapImage = dataUrl; saveHubToLocal(); renderContactsView(); showToast('已儲存學校平面圖'); });
+      event.target.value = '';
     }
-
-    function addTeacherEntry() {
-      if (!Array.isArray(hubState.teachers)) hubState.teachers = [];
-      hubState.teachers.unshift({ id: 'tch_' + Date.now(), name: '', schoolClass: '', phone: '', habit: '' });
-      saveHubToLocal();
-      renderContactsView();
-    }
-
+    function rotateSchoolMap(idx) { const s = hubState.schools[idx]; if (!s || !s.campusMapImage) return; rotateDataUrl90(s.campusMapImage, (r) => { s.campusMapImage = r; saveHubToLocal(); renderContactsView(); }); }
+    function removeSchoolMap(idx) { hubState.schools[idx].campusMapImage = ''; saveHubToLocal(); renderContactsView(); }
+    function addTeacherEntry() { if (!Array.isArray(hubState.teachers)) hubState.teachers = []; hubState.teachers.unshift({ id: 'tch_' + Date.now(), name: '', schoolClass: '', phone: '', habit: '' }); saveHubToLocal(); renderContactsView(); }
     function openGoogleMapForSchool(idx) {
-      const s = hubState.schools[idx];
-      const q = (s.address || s.name || '').trim();
-      if (!q) {
-        showToast('請先輸入學校名稱或地址');
-        return;
-      }
+      const s = hubState.schools[idx]; const q = (s.address || s.name || '').trim();
+      if (!q) { showToast('請先輸入學校名稱或地址'); return; }
       window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank');
     }
-
     function renderContactsView() {
-      const sContainer = document.getElementById('schools-list');
-      const tContainer = document.getElementById('teachers-list');
+      const sContainer = document.getElementById('schools-list'); const tContainer = document.getElementById('teachers-list');
       if (!sContainer || !tContainer) return;
-
       sContainer.innerHTML = (hubState.schools || []).length === 0
         ? `<div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚無學校資料，點擊右上角「＋ 新增學校」建立</div>`
         : hubState.schools.map((s, idx) => `
           <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2 text-xs">
             <div class="flex items-center gap-2">
-              <input type="text" value="${escapeAttr(s.name || '')}" placeholder="學校名稱（例：台北國小）"
-                oninput="hubState.schools[${idx}].name = this.value; saveHubToLocal(); refreshContactDatalists();"
-                class="flex-1 font-extrabold text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-              <button type="button" onclick="openGoogleMapForSchool(${idx})"
-                class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold shrink-0">📍 Google 地圖</button>
-              <button type="button" onclick="hubState.schools.splice(${idx},1); saveHubToLocal(); renderContactsView(); refreshContactDatalists();"
-                class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">刪除</button>
+              <input type="text" value="${escapeAttr(s.name || '')}" placeholder="學校名稱（例：台北國小）" oninput="hubState.schools[${idx}].name = this.value; saveHubToLocal(); refreshContactDatalists();" class="flex-1 font-extrabold text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+              <button type="button" onclick="openGoogleMapForSchool(${idx})" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold shrink-0">📍 Google 地圖</button>
+              <button type="button" onclick="hubState.schools.splice(${idx},1); saveHubToLocal(); renderContactsView(); refreshContactDatalists();" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">刪除</button>
             </div>
-            <input type="text" value="${escapeAttr(s.address || '')}" placeholder="學校地址（輸入後可點上方 Google 地圖導航）"
-              oninput="hubState.schools[${idx}].address = this.value; saveHubToLocal();"
-              class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input type="text" value="${escapeAttr(s.contact || '')}" placeholder="教務處／教學組／人事室電話與分機"
-              oninput="hubState.schools[${idx}].contact = this.value; saveHubToLocal();"
-              class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input type="text" value="${escapeAttr(s.note || '')}" placeholder="報到地點、停車資訊或請假簽到備註"
-              oninput="hubState.schools[${idx}].note = this.value; saveHubToLocal();"
-              class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-          </div>
-        `).join('');
+            <input type="text" value="${escapeAttr(s.address || '')}" placeholder="學校地址（輸入後可點上方 Google 地圖導航）" oninput="hubState.schools[${idx}].address = this.value; saveHubToLocal();" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input type="text" value="${escapeAttr(s.contact || '')}" placeholder="教務處／教學組／人事室電話與分機" oninput="hubState.schools[${idx}].contact = this.value; saveHubToLocal();" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input type="text" value="${escapeAttr(s.note || '')}" placeholder="報到地點、停車資訊或請假簽到備註" oninput="hubState.schools[${idx}].note = this.value; saveHubToLocal();" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <div class="pt-1.5 border-t border-slate-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-indigo-900">🗺️ 學校平面圖</span>
+                <div class="flex items-center gap-1.5">
+                  <label class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold cursor-pointer">${s.campusMapImage ? '更換平面圖' : '上傳平面圖'}<input type="file" accept="image/*" class="hidden" onchange="handleSchoolMapUpload(event, ${idx})" /></label>
+                  ${s.campusMapImage ? `<button type="button" onclick="rotateSchoolMap(${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-300 font-bold">旋轉90°</button>` : ''}
+                  ${s.campusMapImage ? `<button type="button" onclick="removeSchoolMap(${idx})" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold">移除</button>` : ''}
+                </div>
+              </div>
+              ${s.campusMapImage ? `<div class="bg-white border border-slate-200 rounded-lg p-1.5 text-center"><img src="${s.campusMapImage}" class="max-h-48 mx-auto object-contain rounded" /></div>` : ''}
+            </div>
+          </div>`).join('');
 
       tContainer.innerHTML = (hubState.teachers || []).length === 0
         ? `<div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚無老師名錄，點擊右上角「＋ 新增老師」建立</div>`
         : hubState.teachers.map((t, idx) => `
           <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2 text-xs">
             <div class="flex items-center gap-2">
-              <input type="text" value="${escapeAttr(t.name || '')}" placeholder="老師姓名"
-                oninput="hubState.teachers[${idx}].name = this.value; saveHubToLocal(); refreshContactDatalists();"
-                class="flex-1 font-extrabold text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-              <input type="text" value="${escapeAttr(t.schoolClass || '')}" placeholder="任教學校／班級科目"
-                oninput="hubState.teachers[${idx}].schoolClass = this.value; saveHubToLocal();"
-                class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-              <button type="button" onclick="hubState.teachers.splice(${idx},1); saveHubToLocal(); renderContactsView(); refreshContactDatalists();"
-                class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">刪除</button>
+              <input type="text" value="${escapeAttr(t.name || '')}" placeholder="老師姓名" oninput="hubState.teachers[${idx}].name = this.value; saveHubToLocal(); refreshContactDatalists();" class="flex-1 font-extrabold text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+              <input type="text" value="${escapeAttr(t.schoolClass || '')}" placeholder="任教學校／班級科目" oninput="hubState.teachers[${idx}].schoolClass = this.value; saveHubToLocal();" class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+              <button type="button" onclick="hubState.teachers.splice(${idx},1); saveHubToLocal(); renderContactsView(); refreshContactDatalists();" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">刪除</button>
             </div>
-            <input type="text" value="${escapeAttr(t.phone || '')}" placeholder="聯絡方式（LINE / 電話分機）"
-              oninput="hubState.teachers[${idx}].phone = this.value; saveHubToLocal();"
-              class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input type="text" value="${escapeAttr(t.habit || '')}" placeholder="交接習慣、考卷位置或班級提醒"
-              oninput="hubState.teachers[${idx}].habit = this.value; saveHubToLocal();"
-              class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-          </div>
-        `).join('');
+            <input type="text" value="${escapeAttr(t.phone || '')}" placeholder="聯絡方式（LINE / 電話分機）" oninput="hubState.teachers[${idx}].phone = this.value; saveHubToLocal();" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input type="text" value="${escapeAttr(t.habit || '')}" placeholder="交接習慣、考卷位置或班級提醒" oninput="hubState.teachers[${idx}].habit = this.value; saveHubToLocal();" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
+          </div>`).join('');
     }
 
     // =========================================================================
-    // 12. Google 試算表跨裝置雲端同步引擎（每位老師可綁定自己的 Web App URL）
-    // =========================================================================
-    function getSavedCloudUrl() {
-      try {
-        return (localStorage.getItem(CLOUD_URL_STORAGE_KEY) || '').trim();
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function refreshCloudStatusIndicator() {
-      const url = getSavedCloudUrl();
-      const dot = document.getElementById('cloud-status-dot');
-      if (dot) {
-        dot.className = url
-          ? 'w-2 h-2 rounded-full bg-emerald-500'
-          : 'w-2 h-2 rounded-full bg-slate-400';
-      }
-      const statusText = document.getElementById('cloud-last-sync-text');
-      if (statusText) {
-        const lastSync = localStorage.getItem(CLOUD_LAST_SYNC_KEY) || '';
-        if (url) {
-          statusText.textContent = lastSync
-            ? `✅ 已綁定雲端網址 ｜ 最近同步：${lastSync}`
-            : '✅ 已綁定雲端網址，可隨時點擊下方按鈕上傳或下載';
-        } else {
-          statusText.textContent = '尚未設定雲端網址（設定後會保存在此瀏覽器中）';
-        }
-      }
-    }
-
-    function openCloudSyncModal() {
-      const modal = document.getElementById('cloud-sync-modal');
-      const input = document.getElementById('cloud-script-url-input');
-      if (input) input.value = getSavedCloudUrl();
-      refreshCloudStatusIndicator();
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function closeCloudSyncModal() {
-      const modal = document.getElementById('cloud-sync-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function saveCloudScriptUrl() {
-      const input = document.getElementById('cloud-script-url-input');
-      const url = (input ? input.value : '').trim();
-      if (url && !url.startsWith('https://script.google.com/')) {
-        showToast('請確認網址為 https://script.google.com/ 開頭的網頁應用程式網址');
-        return;
-      }
-      try {
-        localStorage.setItem(CLOUD_URL_STORAGE_KEY, url);
-      } catch (e) {}
-      refreshCloudStatusIndicator();
-      showToast(url ? '已儲存您的 Google 試算表同步網址！' : '已清除雲端同步網址');
-    }
-
-    function copyGoogleAppsScriptCode() {
-      const textarea = document.getElementById('gas-template-code');
-      if (!textarea) return;
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('已複製 Google Apps Script 程式碼！請貼到試算表的 Apps Script 中');
-      } catch (e) {
-        showToast('複製失敗，請手動全選文字框內容複製');
-      }
-    }
-
-    async function syncPushToGoogleSheet() {
-      const url = getSavedCloudUrl();
-      if (!url) {
-        showToast('請先在上方輸入並儲存您的 Google Apps Script 網址');
-        return;
-      }
-      const btn = document.getElementById('btn-cloud-push');
-      const origHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>⏳ 正在上傳至 Google 試算表...</span>';
-      }
-      try {
-        const payload = {
-          version: 2,
-          updatedAt: new Date().toISOString(),
-          hubState,
-          customQuickPhrases,
-          savedSeatTags,
-          customRatePresets
-        };
-        const jsonStr = JSON.stringify(payload);
-        if (jsonStr.length > 48000) {
-          showToast('提醒：內含高解析照片資料量較大（超過單格 5 萬字上限），建議改用「💾 整年備份」或減少照片後再上傳');
-          return;
-        }
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: jsonStr
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          const nowStr = new Date().toLocaleString('zh-TW');
-          localStorage.setItem(CLOUD_LAST_SYNC_KEY, `上傳於 ${nowStr}`);
-          refreshCloudStatusIndicator();
-          showToast('☁️ 已成功上傳同步至您的 Google 試算表！');
-        } else {
-          showToast('上傳未成功，請確認 Apps Script 部署權限設為「所有人」');
-        }
-      } catch (err) {
-        showToast('連線失敗：請確認網址正確且網路暢通');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-      }
-    }
-
-    async function syncPullFromGoogleSheet() {
-      const url = getSavedCloudUrl();
-      if (!url) {
-        showToast('請先在上方輸入並儲存您的 Google Apps Script 網址');
-        return;
-      }
-      const btn = document.getElementById('btn-cloud-pull');
-      const origHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>⏳ 正在從 Google 試算表下載...</span>';
-      }
-      try {
-        const res = await fetch(url, { method: 'GET' });
-        const data = await res.json();
-        if (data && data.empty) {
-          showToast('您的 Google 試算表目前是空的，請先在有資料的裝置按「上傳」');
-          return;
-        }
-        if (data && data.hubState && data.hubState.records) {
-          hubState = data.hubState;
-          migrateLegacyDayRecords();
-          if (Array.isArray(data.customQuickPhrases) && data.customQuickPhrases.length > 0) {
-            customQuickPhrases = data.customQuickPhrases.slice(0, 15);
-            savePhrasesToLocal();
-          }
-          if (Array.isArray(data.savedSeatTags)) {
-            savedSeatTags = data.savedSeatTags.slice(0, 20);
-            try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (e) {}
-          }
-          if (data.customRatePresets && typeof data.customRatePresets === 'object') {
-            customRatePresets = data.customRatePresets;
-            saveCustomRatePresets();
-          }
-          saveHubToLocal();
-          renderQuickPhrases();
-          refreshContactDatalists();
-          switchMainTab(hubState.activeTab || 'calendar');
-          const nowStr = new Date().toLocaleString('zh-TW');
-          localStorage.setItem(CLOUD_LAST_SYNC_KEY, `下載於 ${nowStr}`);
-          refreshCloudStatusIndicator();
-          closeCloudSyncModal();
-          showToast('☁️ 已成功從 Google 試算表還原最新資料！');
-        } else {
-          showToast('雲端資料格式不符，請確認試算表內容');
-        }
-      } catch (err) {
-        showToast('下載失敗：請確認 Apps Script 網址正確且權限設為「所有人」');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-      }
-    }
-
-    // =========================================================================
-    // 13. 整年 JSON 備份還原與通用工具函式
+    // 12. 整年 JSON 備份還原與通用工具函式
     // =========================================================================
     function exportFullHubBackup() {
-      const payload = {
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        hubState,
-        customQuickPhrases,
-        savedSeatTags,
-        customRatePresets
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      triggerDownloadBlob(blob, `代課老師整年備份_${new Date().toISOString().slice(0, 10)}.json`);
+      const payload = { version: 2, exportedAt: new Date().toISOString(), hubState, customQuickPhrases, savedSeatTags, customRatePresets };
+      triggerDownloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `代課老師整年備份_${new Date().toISOString().slice(0, 10)}.json`);
       showToast('已下載整年 JSON 備份檔');
     }
-
     function importFullHubBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && parsed.hubState && parsed.hubState.records) {
-            hubState = parsed.hubState;
-            migrateLegacyDayRecords();
-            if (Array.isArray(parsed.customQuickPhrases) && parsed.customQuickPhrases.length > 0) {
-              customQuickPhrases = parsed.customQuickPhrases.slice(0, 15);
-              savePhrasesToLocal();
-            }
-            if (Array.isArray(parsed.savedSeatTags)) {
-              savedSeatTags = parsed.savedSeatTags.slice(0, 20);
-              try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (err) {}
-            }
-            if (parsed.customRatePresets && typeof parsed.customRatePresets === 'object') {
-              customRatePresets = parsed.customRatePresets;
-              saveCustomRatePresets();
-            }
-            saveHubToLocal();
-            renderQuickPhrases();
-            refreshContactDatalists();
-            switchMainTab(hubState.activeTab || 'calendar');
+            hubState = parsed.hubState; migrateLegacyDayRecords();
+            if (Array.isArray(parsed.customQuickPhrases) && parsed.customQuickPhrases.length > 0) { customQuickPhrases = parsed.customQuickPhrases.slice(0, 15); savePhrasesToLocal(); }
+            if (Array.isArray(parsed.savedSeatTags)) { savedSeatTags = parsed.savedSeatTags.slice(0, 20); try { localStorage.setItem(SEAT_TAGS_STORAGE_KEY, JSON.stringify(savedSeatTags)); } catch (err) {} }
+            if (parsed.customRatePresets && typeof parsed.customRatePresets === 'object') { customRatePresets = parsed.customRatePresets; saveCustomRatePresets(); }
+            saveHubToLocal(); renderQuickPhrases(); refreshContactDatalists(); switchMainTab(hubState.activeTab || 'calendar');
             showToast('整年備份還原成功！');
-          } else {
-            showToast('檔案格式不符');
-          }
-        } catch (err) {
-          showToast('讀取 JSON 失敗');
-        }
+          } else { showToast('檔案格式不符'); }
+        } catch (err) { showToast('讀取 JSON 失敗'); }
       };
-      reader.readAsText(file);
-      event.target.value = '';
+      reader.readAsText(file); event.target.value = '';
     }
-
     function triggerDownloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
-
     function compressImageFile(file, maxDim, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.85));
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
+          const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h); callback(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
-
     function rotateDataUrl90(dataUrl, callback) {
       const img = new Image();
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.height;
-        canvas.height = img.width;
-        const ctx = canvas.getContext('2d');
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate((90 * Math.PI) / 180);
-        ctx.drawImage(img, -img.width / 2, -img.height / 2);
-        callback(canvas.toDataURL('image/jpeg', 0.88));
+        const canvas = document.createElement('canvas'); canvas.width = img.height; canvas.height = img.width;
+        const ctx = canvas.getContext('2d'); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate((90 * Math.PI) / 180);
+        ctx.drawImage(img, -img.width / 2, -img.height / 2); callback(canvas.toDataURL('image/jpeg', 0.88));
       };
       img.src = dataUrl;
     }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
-    }
+    function escapeHtml(str) { return !str ? '' : String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeAttr(str) { return escapeHtml(str).replace(/'/g, '&#39;'); }
 
     window.addEventListener('DOMContentLoaded', () => {
       loadHubFromLocal();
-      refreshCloudStatusIndicator();
       renderQuickPhrases();
       refreshContactDatalists();
       switchMainTab(hubState.activeTab || 'calendar');
