@@ -296,12 +296,12 @@
     <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <section id="editor-pane" class="no-print lg:col-span-7 space-y-4 pb-10">
 
-        <!-- 卡片 1：當日代課基本資料與計薪歸屬（速看模式時精簡） -->
+        <!-- 卡片 1：當日代課基本資料（速看模式時精簡） -->
         <div class="edit-only-ui bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
               <span class="w-2 h-5 rounded-full bg-blue-800 inline-block"></span>
-              <span>當日代課基本資訊與計薪歸屬</span>
+              <span>當日代課基本資訊</span>
             </h2>
             <div class="flex items-center gap-2">
               <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
@@ -567,15 +567,8 @@
             </div>
           </div>
 
-          <div class="edit-only-ui rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs text-slate-700 space-y-1">
-            <div class="font-extrabold text-emerald-950">🏷️ 座位標記說明（桌機直接點「標記」切換；手機／平板輕點格子開大按鈕編輯）：</div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300 font-bold">紅底：特生留意</span>
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-bold">黃底：行動不便</span>
-              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-300 font-bold">藍底：小老師／幹部</span>
-              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-300 font-bold">紫底：缺交／補寫</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">綠底／灰底：自行輸入標記</span>
-            </div>
+          <div class="edit-only-ui rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs text-slate-700">
+            💡 匯入名單後會依序填入座位表；點選 <b>「↔ 編輯座位表」</b> 後可<b>連續多次</b>點選兩格對調學生（<b>座號＋姓名＋備註</b> 會一起跟著人移動），完成後按 <b>「✓ 編輯完成」</b>。
           </div>
 
           <div id="seating-groups-list" class="space-y-4"></div>
@@ -757,6 +750,15 @@
         <button type="button" onclick="closeSeatEditModal()" class="px-3 py-1 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">關閉</button>
       </div>
 
+      <!-- 從匯入名單快速代入 -->
+      <div id="sm-roster-section" class="hidden space-y-1.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-950">📋 從匯入名單代入（點選直接填入座號與姓名）</span>
+          <span id="sm-roster-count" class="text-[11px] font-bold text-emerald-800"></span>
+        </div>
+        <div id="sm-roster-chips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-0.5"></div>
+      </div>
+
       <div class="grid grid-cols-3 gap-2.5">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">座號</label>
@@ -768,15 +770,7 @@
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1.5">快速點選顏色標記</label>
-        <div id="sm-color-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">標記文字（可自訂）</label>
-        <input type="text" id="sm-tag-text" placeholder="例：特生留意、小老師" class="w-full text-sm font-bold border border-slate-300 rounded-xl px-3 py-2.5" />
-      </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">備註（選填）</label>
@@ -934,7 +928,8 @@
     let selectedKpiMonth = new Date().getMonth() + 1;
     let wsMode = 'edit';
     let isAllQuickExpanded = true;
-    let activeSeatModalCtx = { sgIdx: null, sIdx: null, colorKey: 'none' };
+    let activeSeatModalCtx = { sgIdx: null, sIdx: null };
+    let seatSwapState = { active: false, sgIdx: null, firstIdx: null, undoStack: {} };
 
     function createDefaultPeriods() {
       const slots = ['早自習', '第一節', '第二節', '第三節', '第四節', '午餐', '午休', '第五節', '第六節', '第七節'];
@@ -1868,19 +1863,47 @@
       });
     }
 
+    function renderSeatModalRosterChips(sg) {
+      const sec = document.getElementById('sm-roster-section');
+      const box = document.getElementById('sm-roster-chips');
+      const cnt = document.getElementById('sm-roster-count');
+      if (!sec || !box) return;
+      const list = Array.isArray(sg.rosterList) ? sg.rosterList : [];
+      if (list.length === 0) {
+        sec.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      sec.classList.remove('hidden');
+      if (cnt) cnt.textContent = `共 ${list.length} 人`;
+      box.innerHTML = list.map((item) => {
+        const n = escapeAttr(item.num || '');
+        const nm = escapeAttr(item.name || '');
+        return `<button type="button" onclick="applyRosterItemToSeatModal('${n}', '${nm}')"
+          class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-xs font-extrabold text-emerald-950 shadow-2xs whitespace-nowrap">
+          ${escapeHtml(item.num || '')} ${escapeHtml(item.name || '')}
+        </button>`;
+      }).join('');
+    }
+
+    function applyRosterItemToSeatModal(num, name) {
+      document.getElementById('sm-num').value = num || '';
+      document.getElementById('sm-name').value = name || '';
+      showToast(`已代入：${num} ${name}`);
+    }
+
     function openSeatEditModal(sgIdx, sIdx) {
       const sg = getActiveRecord().seatingGroups[sgIdx];
       if (!sg) return;
       if (!sg.seats[sIdx]) sg.seats[sIdx] = { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
       const seat = sg.seats[sIdx];
-      activeSeatModalCtx = { sgIdx, sIdx, colorKey: seat.colorKey || 'none' };
+      activeSeatModalCtx = { sgIdx, sIdx };
 
       document.getElementById('seat-modal-title').textContent = `${sg.title || '座位表'}｜第 ${sIdx + 1} 格`;
       document.getElementById('sm-num').value = seat.num || '';
       document.getElementById('sm-name').value = seat.name || '';
-      document.getElementById('sm-tag-text').value = seat.tagText || '';
       document.getElementById('sm-note').value = seat.note || '';
-      renderSeatModalColorButtons();
+      renderSeatModalRosterChips(sg);
 
       const modal = document.getElementById('seat-edit-modal');
       modal.classList.remove('hidden');
@@ -1906,20 +1929,71 @@
     }
 
     function saveSeatEditModal() {
-      const { sgIdx, sIdx, colorKey } = activeSeatModalCtx;
+      const { sgIdx, sIdx } = activeSeatModalCtx;
       if (sgIdx === null || sIdx === null) return;
       const seat = getActiveRecord().seatingGroups[sgIdx].seats[sIdx];
       seat.num = (document.getElementById('sm-num').value || '').trim();
       seat.name = (document.getElementById('sm-name').value || '').trim();
-      seat.colorKey = colorKey;
-      seat.tagText = (document.getElementById('sm-tag-text').value || '').trim();
       seat.note = (document.getElementById('sm-note').value || '').trim();
-      if (seat.tagText) rememberSeatTag(seat.tagText);
       saveHubToLocal();
       renderSeatingEditor();
       renderPreview();
       closeSeatEditModal();
       showToast('已更新座位資料');
+    }
+
+    function toggleSeatSwapMode(sgIdx) {
+      if (seatSwapState.active && seatSwapState.sgIdx === sgIdx) {
+        seatSwapState.active = false;
+        seatSwapState.sgIdx = null;
+        seatSwapState.firstIdx = null;
+        showToast('已完成座位表編輯');
+      } else {
+        seatSwapState.active = true;
+        seatSwapState.sgIdx = sgIdx;
+        seatSwapState.firstIdx = null;
+        showToast('已進入編輯座位表模式：可連續點選兩格互換，完成後再按「編輯完成」');
+      }
+      renderSeatingEditor();
+    }
+
+    function handleSeatSwapClick(sgIdx, sIdx) {
+      if (seatSwapState.firstIdx === null) {
+        seatSwapState.firstIdx = sIdx;
+        const s = getActiveRecord().seatingGroups[sgIdx].seats[sIdx];
+        showToast(`已選取「${s?.name || s?.num || ('第' + (sIdx + 1) + '格')}」，請點選要互換的座位`);
+        renderSeatingEditor();
+        return;
+      }
+      if (seatSwapState.firstIdx === sIdx) {
+        seatSwapState.firstIdx = null;
+        renderSeatingEditor();
+        return;
+      }
+      const sg = getActiveRecord().seatingGroups[sgIdx];
+      if (!sg || !Array.isArray(sg.seats)) return;
+      seatSwapState.undoStack[sg.id] = JSON.parse(JSON.stringify(sg.seats));
+      const idxA = seatSwapState.firstIdx;
+      const idxB = sIdx;
+      const temp = sg.seats[idxA];
+      sg.seats[idxA] = sg.seats[idxB];
+      sg.seats[idxB] = temp;
+      seatSwapState.firstIdx = null;
+      saveHubToLocal();
+      renderSeatingEditor();
+      renderPreview();
+      showToast('已完成互換！可繼續點選下一組，或按「編輯完成」結束');
+    }
+
+    function undoSeatSwap(sgIdx) {
+      const sg = getActiveRecord().seatingGroups[sgIdx];
+      if (!sg || !seatSwapState.undoStack[sg.id]) return;
+      sg.seats = JSON.parse(JSON.stringify(seatSwapState.undoStack[sg.id]));
+      delete seatSwapState.undoStack[sg.id];
+      saveHubToLocal();
+      renderSeatingEditor();
+      renderPreview();
+      showToast('已復原上一步互換');
     }
 
     function closeSeatEditModal() {
@@ -1976,7 +2050,7 @@
         } else {
           if (!Array.isArray(sg.rosterList)) sg.rosterList = [];
           const ctrl = document.createElement('div'); ctrl.className = 'edit-only-ui space-y-2 text-xs';
-          ctrl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><label class="font-bold">行：<input type="number" min="1" max="10" value="${sg.cols}" onchange="getActiveRecord().seatingGroups[${sgIdx}].cols = Math.max(1,Math.min(10,+this.value||6)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><label class="font-bold">排：<input type="number" min="1" max="10" value="${sg.rows}" onchange="getActiveRecord().seatingGroups[${sgIdx}].rows = Math.max(1,Math.min(10,+this.value||5)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><button type="button" onclick="document.getElementById('hub-roster-${sgIdx}').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">📋 匯入名單 (${sg.rosterList.length}人)</button></div><div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5"><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'top')" class="px-2 py-0.5 rounded text-[11px] font-bold ${(sg.podiumPos||'top')==='top'?'bg-blue-900 text-white':'text-slate-600'}">講台在前(上)</button><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'bottom')" class="px-2 py-0.5 rounded text-[11px] font-bold ${sg.podiumPos==='bottom'?'bg-blue-900 text-white':'text-slate-600'}">講台在後(下)</button></div></div><div id="hub-roster-${sgIdx}" class="${sg.rosterList.length > 0 ? 'hidden' : ''} bg-white p-2 rounded-lg border border-emerald-200 space-y-1.5"><textarea rows="3" placeholder="01 王小明&#10;02 陳小華" oninput="getActiveRecord().seatingGroups[${sgIdx}].rawRoster = this.value; saveHubToLocal();" class="w-full border border-slate-300 rounded p-1.5 text-xs">${escapeHtml(sg.rawRoster || '')}</textarea><button type="button" onclick="importHubRoster(${sgIdx})" class="px-3 py-1 rounded bg-emerald-700 text-white font-bold">匯入並依序填入</button></div>`;
+          ctrl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><label class="font-bold">行：<input type="number" min="1" max="10" value="${sg.cols}" onchange="getActiveRecord().seatingGroups[${sgIdx}].cols = Math.max(1,Math.min(10,+this.value||6)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><label class="font-bold">排：<input type="number" min="1" max="10" value="${sg.rows}" onchange="getActiveRecord().seatingGroups[${sgIdx}].rows = Math.max(1,Math.min(10,+this.value||5)); saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="w-11 border border-slate-300 rounded px-1 py-0.5 text-center bg-white" /></label><button type="button" onclick="document.getElementById('hub-roster-${sgIdx}').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">📋 匯入名單 (${sg.rosterList.length}人)</button><button type="button" onclick="toggleSeatSwapMode(${sgIdx})" class="px-2.5 py-1 rounded-lg font-bold border ${seatSwapState.active && seatSwapState.sgIdx === sgIdx ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-50'}">${seatSwapState.active && seatSwapState.sgIdx === sgIdx ? '✓ 編輯完成' : '↔ 編輯座位表'}</button>${seatSwapState.undoStack[sg.id] ? `<button type="button" onclick="undoSeatSwap(${sgIdx})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300">↩ 復原</button>` : ''}</div><div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5"><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'top')" class="px-2 py-0.5 rounded text-[11px] font-bold ${(sg.podiumPos||'top')==='top'?'bg-blue-900 text-white':'text-slate-600'}">講台在前(上)</button><button type="button" onclick="toggleSeatingPodium(${sgIdx}, 'bottom')" class="px-2 py-0.5 rounded text-[11px] font-bold ${sg.podiumPos==='bottom'?'bg-blue-900 text-white':'text-slate-600'}">講台在後(下)</button></div></div><div id="hub-roster-${sgIdx}" class="${sg.rosterList.length > 0 ? 'hidden' : ''} bg-white p-2 rounded-lg border border-emerald-200 space-y-1.5"><textarea rows="3" placeholder="01 王小明&#10;02 陳小華" oninput="getActiveRecord().seatingGroups[${sgIdx}].rawRoster = this.value; saveHubToLocal();" class="w-full border border-slate-300 rounded p-1.5 text-xs">${escapeHtml(sg.rawRoster || '')}</textarea><button type="button" onclick="importHubRoster(${sgIdx})" class="px-3 py-1 rounded bg-emerald-700 text-white font-bold">匯入並依序填入</button></div>`;
           card.appendChild(ctrl);
           const podiumBar = document.createElement('div'); podiumBar.className = 'text-center text-xs font-extrabold bg-slate-200/80 text-slate-800 rounded-lg py-1 border border-slate-300';
           podiumBar.textContent = sg.podiumPos === 'bottom' ? '【 講 台 / 黑 板 （後） 】' : '【 講 台 / 黑 板 （前） 】';
@@ -1987,26 +2061,31 @@
           for (let sIdx = 0; sIdx < total; sIdx++) {
             if (!sg.seats[sIdx]) sg.seats[sIdx] = { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
             const seat = sg.seats[sIdx];
-            const cObj = SEAT_COLOR_OPTIONS.find((c) => c.key === (seat.colorKey || 'none')) || SEAT_COLOR_OPTIONS[0];
-            const isMarked = cObj.key !== 'none';
+            const isSwappingHere = seatSwapState.active && seatSwapState.sgIdx === sgIdx;
+            const isFirstSelected = isSwappingHere && seatSwapState.firstIdx === sIdx;
             const cell = document.createElement('div');
-            cell.className = 'seat-cell-card rounded-lg border p-1.5 flex flex-col gap-1';
+            cell.className = `seat-cell-card rounded-lg border p-1.5 flex flex-col gap-1 transition-all ${
+              isFirstSelected
+                ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-400'
+                : isSwappingHere
+                  ? 'bg-amber-50/40 border-amber-300 hover:bg-amber-50 cursor-pointer'
+                  : 'bg-white border-slate-300'
+            }`;
             cell.dataset.sgIdx = sgIdx;
             cell.dataset.sIdx = sIdx;
-            cell.style.backgroundColor = cObj.bg;
-            cell.style.borderColor = cObj.border;
-            const savedPillsHtml = savedSeatTags.map((tg, tIdx) => `<span class="inline-flex items-center bg-white border border-slate-300 rounded px-1 text-[10px]"><button type="button" onclick="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText='${escapeAttr(tg)}'; saveHubToLocal(); renderSeatingEditor(); renderPreview();" class="font-bold text-slate-700">${escapeHtml(tg)}</button><button type="button" onclick="deleteSavedSeatTag(${tIdx})" class="ml-1 text-red-500 font-bold">×</button></span>`).join('');
             cell.innerHTML = `
-              <div class="seat-mobile-summary text-center w-full" style="color:${cObj.text};">
-                <div class="text-[11px] font-bold opacity-80">${escapeHtml(seat.num || '')}</div>
+              <div class="seat-mobile-summary text-center w-full text-slate-900">
+                <div class="text-[11px] font-bold text-slate-500">${escapeHtml(seat.num || '')}</div>
                 <div class="text-sm font-black leading-tight">${escapeHtml(seat.name || '點此輸入')}</div>
-                ${seat.tagText ? `<div class="text-[10px] font-bold mt-0.5">[${escapeHtml(seat.tagText)}]</div>` : ''}
+                ${seat.note ? `<div class="text-[10px] text-slate-600 mt-0.5 truncate">${escapeHtml(seat.note)}</div>` : ''}
               </div>
               <div class="seat-desktop-controls flex flex-col gap-1 w-full">
-                <div class="flex items-center justify-between gap-0.5"><input type="text" value="${escapeAttr(seat.num)}" placeholder="號" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].num = this.value; saveHubToLocal(); renderPreview();" class="w-7 text-[11px] font-bold text-center border-b border-slate-200 bg-transparent focus:outline-none" /><button type="button" onclick="cycleSeatColor(${sgIdx}, ${sIdx})" class="px-1 py-0.5 rounded text-[10px] font-bold border border-slate-300 bg-white/80 hover:bg-white">${seat.tagText || '標記'}</button></div>
+                <div class="flex items-center justify-between gap-0.5">
+                  <input type="text" value="${escapeAttr(seat.num)}" placeholder="號" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].num = this.value; saveHubToLocal(); renderPreview();" class="w-8 text-[11px] font-bold text-center border-b border-slate-200 bg-transparent focus:outline-none" />
+                  <button type="button" class="seat-open-modal-btn px-1 py-0.5 rounded text-[10px] font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900" title="開啟編輯／代入名單">✎</button>
+                </div>
                 <input type="text" value="${escapeAttr(seat.name)}" placeholder="姓名" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].name = this.value; saveHubToLocal(); renderPreview();" class="w-full text-xs font-extrabold text-center bg-transparent focus:outline-none" />
-                ${isMarked ? `<div class="pt-1 border-t border-black/10 space-y-1"><div class="flex flex-wrap gap-1 justify-center">${SEAT_COLOR_OPTIONS.map((opt) => `<button type="button" onclick="setSeatColor(${sgIdx}, ${sIdx}, '${opt.key}')" title="${opt.name}" style="background:${opt.bg}; border-color:${opt.border};" class="w-3.5 h-3.5 rounded-full border"></button>`).join('')}</div><input type="text" value="${escapeAttr(seat.tagText || '')}" placeholder="標記文字" onchange="rememberSeatTag(this.value); renderSeatingEditor();" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].tagText = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] font-bold text-center bg-white/90 border border-slate-300 rounded px-1 py-0.5" />${savedSeatTags.length > 0 ? `<div class="flex flex-wrap gap-0.5">${savedPillsHtml}</div>` : ''}</div>` : ''}
-                <input type="text" value="${escapeAttr(seat.note || '')}" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] text-center bg-white/60 border border-slate-200/80 rounded px-1 py-0.5 focus:bg-white focus:outline-none" />
+                <input type="text" value="${escapeAttr(seat.note || '')}" placeholder="備註" oninput="getActiveRecord().seatingGroups[${sgIdx}].seats[${sIdx}].note = this.value; saveHubToLocal(); renderPreview();" class="w-full text-[10px] text-center bg-slate-50 border border-slate-200 rounded px-1 py-0.5 focus:bg-white focus:outline-none" />
               </div>`;
             gridWrap.appendChild(cell);
           }
@@ -2024,8 +2103,18 @@
       });
       sg.rosterList = list;
       const total = sg.cols * sg.rows;
-      for (let i = 0; i < total; i++) { if (list[i]) { sg.seats[i].num = list[i].num; sg.seats[i].name = list[i].name; } }
-      saveHubToLocal(); renderSeatingEditor(); renderPreview();
+      if (!Array.isArray(sg.seats)) sg.seats = [];
+      for (let i = 0; i < total; i++) {
+        if (!sg.seats[i]) sg.seats[i] = { num: '', name: '', note: '' };
+        if (list[i]) {
+          sg.seats[i].num = list[i].num;
+          sg.seats[i].name = list[i].name;
+        }
+      }
+      saveHubToLocal();
+      renderSeatingEditor();
+      renderPreview();
+      showToast(`已匯入並依序填入 ${Math.min(list.length, total)} 人${list.length > total ? `（另有 ${list.length - total} 人未填入）` : ''}`);
     }
     function handleSeatingImg(event, sgIdx) {
       const file = event.target.files[0]; if (!file) return;
@@ -2093,9 +2182,7 @@
             html += `<tr>`;
             for (let c = 0; c < sg.cols; c++) {
               const s = sg.seats[r * sg.cols + c] || { num: '', name: '', colorKey: 'none', tagText: '', note: '' };
-              const cObj = SEAT_COLOR_OPTIONS.find((x) => x.key === (s.colorKey || 'none')) || SEAT_COLOR_OPTIONS[0];
-              const marked = cObj.key !== 'none';
-              html += `<td style="padding: 4px; background-color: ${marked ? cObj.bg : '#FFFFFF'}; color: ${marked ? cObj.text : '#000000'};"><div style="font-size: 10px; font-weight: 700;">${escapeHtml(s.num)}</div><div style="font-size: 12px; font-weight: 800;">${escapeHtml(s.name)}</div>${s.tagText ? `<div style="font-size: 10px; font-weight: 700;">[${escapeHtml(s.tagText)}]</div>` : ''}${s.note ? `<div style="font-size: 9.5px; color: #475569;">${escapeHtml(s.note)}</div>` : ''}</td>`;
+              html += `<td style="padding: 4px; background-color: #FFFFFF; color: #000000;"><div style="font-size: 10px; font-weight: 700;">${escapeHtml(s.num)}</div><div style="font-size: 12px; font-weight: 800;">${escapeHtml(s.name)}</div>${s.note ? `<div style="font-size: 9.5px; color: #475569;">${escapeHtml(s.note)}</div>` : ''}</td>`;
             }
             html += `</tr>`;
           }
@@ -2458,15 +2545,19 @@
       renderQuickPhrases();
       refreshContactDatalists();
 
-      // 單一事件委派：手機/平板點擊座位格開啟 Bottom Sheet，桌機維持原本行內編輯
+      // 單一事件委派：桌機與手機/平板皆可點擊座位格（避開輸入框與小按鈕）開啟編輯彈窗
       document.getElementById('seating-groups-list').addEventListener('click', (e) => {
-        if (!mqMobileLayout.matches) return;
+        if (e.target.closest('input, textarea, select, button:not(.seat-open-modal-btn)')) return;
         const cell = e.target.closest('.seat-cell-card');
         if (!cell) return;
         const sgIdx = parseInt(cell.dataset.sgIdx, 10);
         const sIdx = parseInt(cell.dataset.sIdx, 10);
         if (!isNaN(sgIdx) && !isNaN(sIdx)) {
-          openSeatEditModal(sgIdx, sIdx);
+          if (seatSwapState.active && seatSwapState.sgIdx === sgIdx) {
+            handleSeatSwapClick(sgIdx, sIdx);
+          } else {
+            openSeatEditModal(sgIdx, sIdx);
+          }
         }
       });
 
